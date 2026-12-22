@@ -39,7 +39,9 @@ python3 ~/vivi-cli/install-codex-statusline.py
 
 Restart Codex after installing. This enables a local MCP footer with the feather/model,
 chat context meter and token counts, 5-hour/week quota meters, reset times and folder,
-in two aligned rows with the Claude Gothic colors. It uses the existing Nerd Font.
+in two aligned rows with the Claude Gothic colors, icons and spacing. The terminal
+shortcut block sits at the right edge, with the same labels and indentation as Claude.
+It uses the existing Nerd Font and hides the folder when working in your home directory.
 If needed, open `/statusline` → **Choose a status line provider** → **Gothic**.
 
 Quota fields show a dash when Codex does not supply them. Bars show **used** percentages.
@@ -55,6 +57,12 @@ The config backup can restore the other installer settings.
 - Log out/in (top bar theme, blur, Tiling Shell).
 - Open Codex once and approve the notify hooks.
 - `/latest` (Claude) and `$latest` (Codex) attach your newest screenshot.
+
+## Notification sounds
+- Both Claude Code and Codex play a cathedral bell and show a desktop pop-up: one deep toll when **done**, two higher tolls when **waiting** for you.
+- Sounds: `~/.local/share/sounds/claude/bell-{done,waiting}.wav`, played by `~/.claude/scripts/notify.sh` and `~/.codex/scripts/notify.sh` (needs `paplay`, `notify-send`, `jq`).
+- Claude: wired in `settings.json` (Stop + Notification hooks). Codex: `~/.codex/hooks.json` (Stop + PermissionRequest); **approve the hooks once in Codex** on a new machine or they stay silent.
+- Prefer organ or jazz? Copy `extras/sounds/organ-*.wav` (or `jazz-*`) into `~/.local/share/sounds/claude/` and change `bell-` to `organ-` in both notify.sh files.
 
 ## Images: Claude vs Codex
 - **Claude Code** shows pasted images inline in kitty (its own preview, via kitty's image protocol).
