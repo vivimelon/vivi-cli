@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# vivi-cli: kitty + Claude Code + Codex + Gothic GNOME setup.
+# vivi-cli/claude: kitty + Claude Code + Gothic GNOME setup. (Codex has its own: ../codex/install.sh)
 # Safe to re-run. Replaced files are backed up as *.bak-<date>. Wallpaper is never touched.
 #   ./install.sh            user-level setup (no sudo)
 #   ./install.sh --system   also installs packages and the boot screen (asks for sudo)
@@ -36,15 +36,8 @@ find . \( -type f -o -type l \) | while read -r f; do
 done
 fc-cache -f >/dev/null 2>&1 || true
 sed -i "s#__HOME__#$HOME#g" "$HOME/.claude/settings.json"
-chmod +x "$HOME"/.claude/scripts/*.sh "$HOME"/.codex/scripts/*.sh
-rm -f "$HOME/.codex/config.snippet.toml"
+chmod +x "$HOME"/.claude/scripts/*.sh
 
-echo "== Codex config =="
-CFG="$HOME/.codex/config.toml"; touch "$CFG"
-grep -q '^\[tui\]' "$CFG" || sed -n '/^\[tui\]/,/^$/p' "$SRC/home/.codex/config.snippet.toml" >> "$CFG"
-grep -q '^\[features\]' "$CFG" || sed -n '/^\[features\]/,$p' "$SRC/home/.codex/config.snippet.toml" >> "$CFG"
-python3 "$SRC/install-codex-statusline.py"
-echo "   (full original config, token removed: codex-config.full.toml)"
 
 echo "== Shell aliases =="
 grep -q 'starship init bash' "$HOME/.bashrc" || { echo; echo '# vivi-cli'; cat "$SRC/shell/bashrc-snippet.sh"; } >> "$HOME/.bashrc"
@@ -72,5 +65,5 @@ if command -v gsettings >/dev/null && gsettings list-schemas | grep -q org.gnome
   done
 fi
 echo
-echo "Done. Log out and back in for the top bar, blur and tiling. Open Codex once to approve its sound hooks."
+echo "Done. Log out and back in for the top bar, blur and tiling."
 [ "${1:-}" = "--system" ] || echo "Run './install.sh --system' for packages and the boot screen."

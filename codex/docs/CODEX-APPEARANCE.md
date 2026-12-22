@@ -7,7 +7,7 @@ Red error/deletion colors retain their meaning.
 ## Install the supported theme and footer
 
 ```bash
-python3 ~/vivi-cli/install-codex-statusline.py
+python3 ~/vivi-cli/codex/install-codex-statusline.py
 ```
 
 Restart Codex and select Gothic in `/statusline` if necessary. The installer
