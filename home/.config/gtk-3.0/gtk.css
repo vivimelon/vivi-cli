@@ -1,0 +1,9 @@
+/* Gothic palette (matches kitty). Delete this file to undo. */
+@define-color theme_bg_color #0E0B10;
+@define-color theme_fg_color #D9CFC1;
+@define-color theme_base_color #151017;
+@define-color theme_text_color #D9CFC1;
+@define-color theme_selected_bg_color #A3172F;
+@define-color theme_selected_fg_color #F2E8DA;
+@define-color insensitive_bg_color #120D14;
+@define-color borders #2B2229;

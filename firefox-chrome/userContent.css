@@ -1,0 +1,5 @@
+/* Gothic new-tab page */
+@-moz-document url("about:newtab"), url("about:home") {
+  body { --newtab-background-color: #0E0B10 !important; --newtab-background-color-secondary: #1C151D !important;
+         --newtab-text-primary-color: #D9CFC1 !important; --newtab-primary-action-background: #E0475E !important; }
+}

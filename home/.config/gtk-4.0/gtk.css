@@ -1,0 +1,19 @@
+/* Gothic palette (matches kitty). Delete this file to undo. */
+:root {
+  --window-bg-color: #0E0B10;   --window-fg-color: #D9CFC1;
+  --view-bg-color: #151017;     --view-fg-color: #D9CFC1;
+  --headerbar-bg-color: #1A1219; --headerbar-fg-color: #F2E8DA;
+  --headerbar-backdrop-color: #0E0B10;
+  --sidebar-bg-color: #120D14;  --sidebar-fg-color: #D9CFC1;
+  --sidebar-backdrop-color: #0E0B10;
+  --secondary-sidebar-bg-color: #120D14;
+  --card-bg-color: #1C151D;     --card-fg-color: #D9CFC1;
+  --dialog-bg-color: #171118;   --dialog-fg-color: #D9CFC1;
+  --popover-bg-color: #1C151D;  --popover-fg-color: #D9CFC1;
+  --thumbnail-bg-color: #1C151D;
+  --accent-bg-color: #A3172F;   --accent-fg-color: #F2E8DA;  --accent-color: #E0475E;
+  --destructive-bg-color: #A3172F; --destructive-color: #F2697D;
+  --success-bg-color: #4E6B3F;  --success-color: #93B57F;
+  --warning-bg-color: #8A6A2C;  --warning-color: #D9B26A;
+  --error-bg-color: #A3172F;    --error-color: #F2697D;
+}

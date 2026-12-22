@@ -1,0 +1,43 @@
+{
+  "env": {
+    "CLAUDE_CODE_PLUGIN_DIRS": "__HOME__/.claude/my-mods/red-prompts"
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/scripts/notify.sh done"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/scripts/notify.sh waiting"
+          }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/scripts/statusline.sh",
+    "padding": 0
+  },
+  "enabledPlugins": {
+    "session-report@claude-plugins-official": true,
+    "receipts@claude-plugins-official": true,
+    "remember@claude-plugins-official": true
+  },
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
+  },
+  "theme": "custom:gothic",
+  "voiceEnabled": true
+}

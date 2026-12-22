@@ -1,0 +1,26 @@
+/* Gothic Firefox: recolours toolbars and tabs only. Delete this file to undo. */
+:root {
+  --lwt-accent-color: #0E0B10 !important;          /* title/tab strip */
+  --lwt-text-color: #D9CFC1 !important;
+  --toolbar-bgcolor: #151017 !important;
+  --toolbar-color: #D9CFC1 !important;
+  --tab-selected-bgcolor: #241B25 !important;
+  --tab-selected-textcolor: #F2E8DA !important;
+  --toolbar-field-background-color: #0E0B10 !important;
+  --toolbar-field-color: #F2E8DA !important;
+  --toolbar-field-focus-background-color: #0E0B10 !important;
+  --toolbar-field-focus-border-color: #A3172F !important;
+  --toolbarbutton-hover-background: rgba(163, 23, 47, .25) !important;
+  --toolbarbutton-active-background: rgba(163, 23, 47, .40) !important;
+  --arrowpanel-background: #151017 !important;
+  --arrowpanel-color: #D9CFC1 !important;
+  --arrowpanel-border-color: #2B2229 !important;
+  --focus-outline-color: #E0475E !important;
+  --color-accent-primary: #E0475E !important;
+  --urlbarView-highlight-background: #A3172F !important;
+  --sidebar-background-color: #120D14 !important;
+  --sidebar-text-color: #D9CFC1 !important;
+  --chrome-content-separator-color: #2B2229 !important;
+}
+#TabsToolbar, #titlebar, #navigator-toolbox { background-color: #0E0B10 !important; }
+.tab-background:is([selected], [multiselected]) { box-shadow: inset 0 2px 0 #E0475E !important; }

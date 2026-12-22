@@ -1,0 +1,23 @@
+/* Gothic: GNOME's own dark theme, recoloured only. Layout untouched. */
+@import url("resource:///org/gnome/shell/theme/gnome-shell-dark.css");
+
+#panel { background-color: #0E0B10; }
+#panel .panel-button { color: #D9CFC1; }
+#panel .panel-button:hover { background-color: rgba(163, 23, 47, 0.25); }
+#panel .panel-button:active, #panel .panel-button:checked, #panel .panel-button:focus { background-color: rgba(163, 23, 47, 0.40); }
+#panel .workspace-dot { background-color: #8A7E88; }
+#panel .workspace-dot.active { background-color: #E0475E; }
+
+.popup-menu-content, .quick-settings, .calendar, .datemenu-popover .popup-menu-content {
+  background-color: #151017; color: #D9CFC1; border: 1px solid #2B2229; }
+.quick-toggle { background-color: #241B25; color: #D9CFC1; }
+.quick-toggle:hover { background-color: #2E2330; }
+.quick-toggle:checked { background-color: #A3172F; color: #F2E8DA; }
+.quick-toggle:checked:hover { background-color: #B82038; }
+.popup-menu-item:hover, .popup-menu-item:focus { background-color: rgba(163, 23, 47, 0.25); }
+
+.message, .notification-banner { background-color: #1C151D; color: #D9CFC1; }
+.modal-dialog, .switcher-popup .switcher-list, .osd-window { background-color: #151017; color: #D9CFC1; border: 1px solid #2B2229; }
+.search-entry { background-color: #1C151D; color: #F2E8DA; }
+.search-entry:focus { border-color: #A3172F; }
+.calendar .calendar-today { background-color: #A3172F; color: #F2E8DA; }

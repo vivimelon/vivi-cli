@@ -1,0 +1,7 @@
+[Sound Theme]
+Name=Gothic
+Inherits=freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

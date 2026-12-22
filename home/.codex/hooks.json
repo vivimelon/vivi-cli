@@ -1,0 +1,6 @@
+{
+  "hooks": {
+    "Stop":              [ { "hooks": [ { "type": "command", "command": "~/.codex/scripts/notify.sh done" } ] } ],
+    "PermissionRequest": [ { "hooks": [ { "type": "command", "command": "~/.codex/scripts/notify.sh waiting" } ] } ]
+  }
+}
