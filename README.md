@@ -1,19 +1,17 @@
-# Gothic setup: kitty + Claude Code + Codex + GNOME
+# vivi-cli: my preferred CLI setup
+
+kitty + Claude Code + Codex + Gothic GNOME desktop, all in one place.
 
 Dark plum/crimson "Gothic" look for the terminal, Claude Code and Codex, plus matching GNOME desktop bits. Built on Fedora 44 GNOME (Wayland).
 
 ## Quick start (any machine, or ask any agent to "install this repo")
 ```bash
-git clone https://github.com/vivimelon/gothic-setup ~/gothic-setup && ~/gothic-setup/install.sh
+git clone https://github.com/vivimelon/vivi-cli ~/vivi-cli && ~/vivi-cli/install.sh --system
 ```
 The script copies files into `~`, backs up anything it replaces, and never touches your wallpaper or secrets.
 
-## Install these first (Fedora)
-```bash
-sudo dnf install kitty starship eza bat fzf jq fastfetch btop papirus-icon-theme \
-  gnome-shell-extension-user-theme gnome-shell-extension-blur-my-shell plymouth-plugin-script
-```
-Font: a Nerd Font (status-line icons). Cursor: Bibata-Modern-Classic. Icons: Papirus-Dark (Carmine folders via `papirus-folders -C carmine`).
+## What `--system` adds
+Packages (starship, eza, bat, fzf, jq, fastfetch, btop, Papirus, User Themes, Blur my Shell) and the hexagon_red boot screen. Without the flag, nothing needs sudo.
 
 ## What's inside
 | Path | What it does |
@@ -24,13 +22,19 @@ Font: a Nerd Font (status-line icons). Cursor: Bibata-Modern-Classic. Icons: Pap
 | `home/.local/share/` | Gothic GNOME shell theme, bell sound theme, Claude notification bells |
 | `firefox-chrome/` | Firefox userChrome/userContent |
 | `shell/bashrc-snippet.sh` | eza/bat/fzf/starship aliases |
+| `home/.local/share/icons/` | Bibata cursor, Papirus-Dark-Carmine icons (links into Papirus, so install the package) |
+| `home/.local/share/fonts/` | Noto Symbols 2 (the installer downloads JetBrainsMono Nerd Font) |
+| `home/.local/share/gnome-shell/extensions/` | Tiling Shell |
+| `gnome/` | Extension settings (blur, tiling layouts, user theme), Ctrl+Alt+T → kitty, pre-rice settings for undo |
+| `system/plymouth/hexagon_red/` | Boot screen (adi1090x community theme) |
+| `codex-config.full.toml` | Full Codex config; HyperDX token replaced with `__HYPERDX_TOKEN__` |
+| `extras/` | Organ and jazz notification sounds, Grok status line |
 | `docs/TERMINAL-HANDOVER.md` | Full original step-by-step guide |
 
-## Manual steps after install
-- **Kitty on Ctrl+Alt+T**: Settings → Keyboard → Custom Shortcuts → `kitty`.
-- **Codex hooks**: open Codex once and approve the notify hooks.
-- **Boot screen**: clone `adi1090x/plymouth-themes`, copy `hexagon_red` to `/usr/share/plymouth/themes/`, then `sudo plymouth-set-default-theme -R hexagon_red`.
-- **GNOME extensions**: User Themes, Blur my Shell (overview only), Tiling Shell. Log out/in to apply.
+## After install
+- Log out/in (top bar theme, blur, Tiling Shell).
+- Open Codex once and approve the notify hooks.
+- `/latest` attaches your newest screenshot; kitty shows images inline.
 - Claude plugins: `session-report`, `receipts`, `remember` from claude-plugins-official.
 
-Not included on purpose: chat history, memory, logins/tokens, MCP server credentials.
+Not included on purpose: chat history, memory, logins, and the HyperDX token (paste it into `~/.codex/config.toml` yourself).

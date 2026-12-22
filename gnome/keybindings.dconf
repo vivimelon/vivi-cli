@@ -1,0 +1,7 @@
+[/]
+custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/']
+
+[custom-keybindings/custom0]
+binding='<Control><Alt>t'
+command='__HOME__/.local/bin/kitty'
+name='Open Terminal (kitty)'
