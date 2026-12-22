@@ -1,0 +1,7 @@
+{
+  "uuid": "quick-terminal@vivi",
+  "name": "Quick Terminal",
+  "description": "Top-bar button that slides kitty's drop-down terminal in and out.",
+  "shell-version": ["50"],
+  "version": 1
+}

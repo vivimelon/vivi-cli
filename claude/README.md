@@ -18,15 +18,15 @@ Packages (starship, eza, bat, fzf, jq, fastfetch, btop, Papirus, User Themes, Bl
 ## What's inside
 | Path | What it does |
 |---|---|
-| `home/.claude/` | Gothic theme, two-row status line, bell sound on done/waiting, `/latest` command, red-prompts mod, answer-style CLAUDE.md |
-| `home/.config/` | kitty (font 15), starship prompt, fastfetch, btop theme, GTK colours, kitty as default terminal |
+| `home/.claude/` | Gothic theme, two-row status line, bell sound on done/waiting, `/latest` command, red-prompts mod, gothic-look mod (colours + ASCII roses for the Claude desktop app), answer-style CLAUDE.md |
+| `home/.config/` | kitty (font 15, Chrome-like tabs, drop-down terminal), starship prompt, fastfetch, btop theme, GTK colours, kitty as default terminal |
 | `home/.local/share/` | Gothic GNOME shell theme, bell sound theme, Claude notification bells |
 | `firefox-chrome/` | Firefox userChrome/userContent |
 | `shell/bashrc-snippet.sh` | eza/bat/fzf/starship aliases |
 | `home/.local/share/icons/` | Bibata cursor, Papirus-Dark-Carmine icons (links into Papirus, so install the package) |
 | `home/.local/share/fonts/` | Noto Symbols 2 (the installer downloads JetBrainsMono Nerd Font) |
-| `home/.local/share/gnome-shell/extensions/` | Tiling Shell |
-| `gnome/` | Extension settings (blur, tiling layouts, user theme), Ctrl+Alt+T → kitty, pre-rice settings for undo |
+| `home/.local/share/gnome-shell/extensions/` | Tiling Shell, Quick Terminal (top-bar button), Ignore Tab Drags |
+| `gnome/` | Extension settings (blur, tiling layouts, user theme), Ctrl+Alt+T → kitty, Super+Enter → drop-down terminal, pre-rice settings for undo |
 | `system/plymouth/hexagon_red/` | Boot screen (adi1090x community theme) |
 | `extras/` | Organ and jazz notification sounds |
 | `docs/TERMINAL-HANDOVER.md` | Full original step-by-step guide |
@@ -35,12 +35,24 @@ Packages (starship, eza, bat, fzf, jq, fastfetch, btop, Papirus, User Themes, Bl
 - Log out/in (top bar theme, blur, Tiling Shell).
 - `/latest` attaches your newest screenshot.
 
+## kitty tabs
+- Each tab shows an icon for what the session is about, picked from words in its title. Gold icon = Claude is working.
+- Close with ✕ or middle-click, drag to reorder, **+** for a new tab, double-click to rename.
+- Change icons in the `TOPICS` list at the top of `~/.config/kitty/tab_bar.py`, then press Ctrl+Shift+F5.
+- kitty has no close button of its own: `tab_bar.py` hooks into kitty's internals (made for 0.51.1), so a kitty update may break ✕. Middle-click is built in.
+- The `ignore-tab-drags@vivi` extension stops Tiling Shell popping up while you drag a tab.
+
+## Drop-down terminal
+- Super+Enter or the top-bar button slides a terminal down (`quick-terminal@vivi`, settings in `~/.config/kitty/quick-access-terminal.conf`).
+- Both `@vivi` extensions are marked for GNOME 50; on another version, edit `shell-version` in their `metadata.json`.
+
 ## Notification sounds
 - Claude Code plays a cathedral bell and show a desktop pop-up: one deep toll when **done**, two higher tolls when **waiting** for you.
 - Sounds: `~/.local/share/sounds/claude/bell-{done,waiting}.wav`, played by `~/.claude/scripts/notify.sh` (needs `paplay`, `notify-send`, `jq`).
 - Wired in `settings.json`: Stop (done), PermissionRequest (instant "needs you"), Notification (backup for other prompts, about 6s late by design; the 60s idle reminder is left out).
 - Alerts are sent through kitty, so clicking one jumps to the tab it came from. Outside kitty it falls back to `notify-send`.
 - Prefer organ or jazz? Copy `extras/sounds/organ-*.wav` (or `jazz-*`) into `~/.local/share/sounds/claude/` and change `bell-` to `organ-` in notify.sh.
+- Claude Code's own built-in alert is off (`preferredNotifChannel`), so you don't get two.
 
 ## Images
 - Claude Code shows pasted images inline in kitty. Codex works differently: see [`../codex/`](../codex/).

@@ -36,7 +36,7 @@ find . \( -type f -o -type l \) | while read -r f; do
 done
 fc-cache -f >/dev/null 2>&1 || true
 sed -i "s#__HOME__#$HOME#g" "$HOME/.claude/settings.json"
-chmod +x "$HOME"/.claude/scripts/*.sh
+chmod +x "$HOME"/.claude/scripts/*.sh "$HOME/.local/bin/quick-terminal"
 
 
 echo "== Shell aliases =="
@@ -59,11 +59,12 @@ if command -v gsettings >/dev/null && gsettings list-schemas | grep -q org.gnome
   gsettings set org.gnome.desktop.sound theme-name gothic
   dconf load /org/gnome/shell/extensions/ < "$SRC/gnome/extensions.dconf"
   sed "s#__HOME__#$HOME#g" "$SRC/gnome/keybindings.dconf" | dconf load /org/gnome/settings-daemon/plugins/media-keys/
-  for e in user-theme@gnome-shell-extensions.gcampax.github.com blur-my-shell@aunetx tilingshell@ferrarodomenico.com; do
+  for e in user-theme@gnome-shell-extensions.gcampax.github.com blur-my-shell@aunetx tilingshell@ferrarodomenico.com quick-terminal@vivi ignore-tab-drags@vivi; do
+    gsettings get org.gnome.shell enabled-extensions | grep -q "'$e'" && continue
     gnome-extensions enable "$e" 2>/dev/null || \
-      gsettings set org.gnome.shell enabled-extensions "$(gsettings get org.gnome.shell enabled-extensions | sed "s/]$/, '$e']/; s/\[, /[/")"
+      gsettings set org.gnome.shell enabled-extensions "$(gsettings get org.gnome.shell enabled-extensions | sed "s/^@as //; s/]$/, '$e']/; s/\[, /[/")"
   done
 fi
 echo
-echo "Done. Log out and back in for the top bar, blur and tiling."
+echo "Done. Log out and back in for the top bar, blur, tiling and drop-down terminal."
 [ "${1:-}" = "--system" ] || echo "Run './install.sh --system' for packages and the boot screen."

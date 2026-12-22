@@ -1,6 +1,6 @@
 {
   "env": {
-    "CLAUDE_CODE_PLUGIN_DIRS": "__HOME__/.claude/my-mods/red-prompts"
+    "CLAUDE_CODE_PLUGIN_DIRS": "__HOME__/.claude/my-mods/red-prompts:__HOME__/.claude/my-mods/gothic-look"
   },
   "hooks": {
     "Stop": [
@@ -52,5 +52,6 @@
     "mode": "hold"
   },
   "theme": "custom:gothic",
-  "voiceEnabled": true
+  "voiceEnabled": true,
+  "preferredNotifChannel": "notifications_disabled"
 }

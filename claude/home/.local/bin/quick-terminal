@@ -1,0 +1,5 @@
+#!/bin/sh
+# Toggle the drop-down terminal: slide via the top-bar add-on, or plain kitty if it isn't loaded.
+gdbus call --session --dest org.gnome.Shell --object-path /local/vivi/QuickTerminal \
+  --method local.vivi.QuickTerminal.Toggle >/dev/null 2>&1 ||
+  exec env KITTY_DISABLE_WAYLAND=1 "$HOME/.local/bin/kitten" quick-access-terminal --detach

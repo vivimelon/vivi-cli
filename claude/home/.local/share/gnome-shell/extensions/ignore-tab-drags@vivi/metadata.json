@@ -1,0 +1,6 @@
+{
+  "uuid": "ignore-tab-drags@vivi",
+  "name": "Ignore Tab Drags",
+  "description": "Stops Tiling Shell reacting when a kitty tab (not a window) is dragged.",
+  "shell-version": ["50"]
+}
