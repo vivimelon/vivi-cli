@@ -43,6 +43,7 @@ echo "== Codex config =="
 CFG="$HOME/.codex/config.toml"; touch "$CFG"
 grep -q '^\[tui\]' "$CFG" || sed -n '/^\[tui\]/,/^$/p' "$SRC/home/.codex/config.snippet.toml" >> "$CFG"
 grep -q '^\[features\]' "$CFG" || sed -n '/^\[features\]/,$p' "$SRC/home/.codex/config.snippet.toml" >> "$CFG"
+python3 "$SRC/install-codex-statusline.py"
 echo "   (full original config, token removed: codex-config.full.toml)"
 
 echo "== Shell aliases =="
