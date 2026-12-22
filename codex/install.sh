@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# vivi-cli/codex: Codex Gothic setup (theme, purple footer, cello sounds, hooks, $latest, AGENTS.md).
+# vivi-cli/codex: Codex Gothic setup (theme, purple footer, violin sounds, hooks, $latest, AGENTS.md).
 # Safe to re-run; replaced files are backed up as *.bak-<date>. Never touches tokens in config.toml.
 set -euo pipefail
 SRC="$(cd "$(dirname "$0")" && pwd)"; STAMP=$(date +%F-%H%M)

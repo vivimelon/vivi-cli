@@ -14,8 +14,8 @@ Needs from the Claude setup (or install yourself): kitty, JetBrainsMono Nerd Fon
 | Path | What it does |
 |---|---|
 | `home/.codex/` | Gothic theme, purple custom footer (`scripts/gothic-statusline.py`), notify hooks, `$latest` skill, AGENTS.md (answer style + image previews) |
-| `home/.local/share/sounds/codex/` | Codex's cello notification sounds |
-| `extras/sounds/` | Original cello sample, license, and reproducible sound renderer |
+| `home/.local/share/sounds/codex/` | Codex's violin notification sounds |
+| `extras/sounds/` | Original violin recordings, license, and reproducible sound renderer |
 | `install-codex-statusline.py` | Installs the footer only: `python3 ~/vivi-cli/codex/install-codex-statusline.py` |
 | `build-terminal.py` | Builds, tests and installs purple prompts/activity and inline image thumbnails |
 | `patches/` | Version-checked source patch for the custom Codex terminal UI |
@@ -24,7 +24,7 @@ Needs from the Claude setup (or install yourself): kitty, JetBrainsMono Nerd Fon
 | `docs/CODEX-APPEARANCE.md` | Exact styling support, install and build steps |
 
 ## Notification sounds
-Codex uses its own cello cues: a lower sustained note when **done**, and two higher notes when **waiting**. Wired in `~/.codex/hooks.json` (Stop + PermissionRequest). **Approve the hooks once in Codex** on a new machine or they stay silent. The WAVs and their source/attribution are included; FFmpeg is needed only to regenerate them.
+Codex uses recorded violin cues: a gentle descending phrase when **done**, and two higher rising notes when **waiting**. Wired in `~/.codex/hooks.json` (Stop + PermissionRequest). **Approve the hooks once in Codex** on a new machine or they stay silent. The WAVs and their source/attribution are included; FFmpeg is needed only to regenerate them.
 
 ## Images and purple Codex styling
 - Claude keeps its crimson input, activity and model accents. Codex's custom footer and theme use purple.
