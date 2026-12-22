@@ -38,7 +38,8 @@ Packages (starship, eza, bat, fzf, jq, fastfetch, btop, Papirus, User Themes, Bl
 ## Notification sounds
 - Claude Code plays a cathedral bell and show a desktop pop-up: one deep toll when **done**, two higher tolls when **waiting** for you.
 - Sounds: `~/.local/share/sounds/claude/bell-{done,waiting}.wav`, played by `~/.claude/scripts/notify.sh` (needs `paplay`, `notify-send`, `jq`).
-- Wired in `settings.json` (Stop + Notification hooks).
+- Wired in `settings.json`: Stop (done), PermissionRequest (instant "needs you"), Notification (backup for other prompts, about 6s late by design; the 60s idle reminder is left out).
+- Alerts are sent through kitty, so clicking one jumps to the tab it came from. Outside kitty it falls back to `notify-send`.
 - Prefer organ or jazz? Copy `extras/sounds/organ-*.wav` (or `jazz-*`) into `~/.local/share/sounds/claude/` and change `bell-` to `organ-` in notify.sh.
 
 ## Images

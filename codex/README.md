@@ -26,6 +26,8 @@ Needs from the Claude setup (or install yourself): kitty, JetBrainsMono Nerd Fon
 ## Notification sounds
 Codex uses recorded violin cues: a gentle descending phrase when **done**, and two higher rising notes when **waiting**. Wired in `~/.codex/hooks.json` (Stop + PermissionRequest). **Approve the hooks once in Codex** on a new machine or they stay silent. The WAVs and their source/attribution are included; FFmpeg is needed only to regenerate them.
 
+Alerts are sent through kitty, so clicking one jumps to Codex's tab. Codex's background server has no terminal, so `notify.sh` picks the open Codex window in the same folder; with several in one folder it takes the one that drew to screen last, which can be the wrong one.
+
 ## Images and purple Codex styling
 - Claude keeps its crimson input, activity and model accents. Codex's custom footer and theme use purple.
 - Run `python3 ~/vivi-cli/codex/build-terminal.py` for the custom UI: purple typed/sent text and activity, plus thumbnails beneath messages with local image attachments.

@@ -15,10 +15,23 @@
     ],
     "Notification": [
       {
+        "matcher": "permission_prompt|elicitation_dialog|elicitation_url_dialog|agent_needs_input",
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/scripts/notify.sh waiting"
+            "command": "~/.claude/scripts/notify.sh waiting",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/scripts/notify.sh waiting",
+            "async": true
           }
         ]
       }
