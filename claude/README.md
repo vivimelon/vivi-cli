@@ -49,9 +49,6 @@ Packages (starship, eza, bat, fzf, jq, fastfetch, btop, Papirus, User Themes, Bl
 - Finished chats and questions show a small card you can reply from, only when you're not looking at that chat (`chat-cards` mod, `scripts/chat-card.py`; needs python3-gobject and GTK 3).
 - Both `@vivi` extensions are marked for GNOME 50; on another version, edit `shell-version` in their `metadata.json`.
 
-## Scrolling
-- `autoScrollEnabled` is `false` in `settings.json`, so the view stays put while Claude writes. It only works in fullscreen mode (`/tui fullscreen`).
-
 ## Notification sounds
 - Claude Code plays a cathedral bell and show a desktop pop-up: one deep toll when **done**, two higher tolls when **waiting** for you.
 - Sounds: `~/.local/share/sounds/claude/bell-{done,waiting}.wav`, played by `~/.claude/scripts/notify.sh` (needs `paplay`, `notify-send`, `jq`).

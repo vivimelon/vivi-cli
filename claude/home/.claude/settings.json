@@ -53,6 +53,5 @@
   },
   "theme": "custom:gothic",
   "preferredNotifChannel": "notifications_disabled",
-  "voiceEnabled": true,
-  "autoScrollEnabled": false
+  "voiceEnabled": true
 }
