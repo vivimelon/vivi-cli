@@ -8,7 +8,7 @@ SRC="$(cd "$(dirname "$0")" && pwd)"; STAMP=$(date +%F-%H%M)
 
 if [ "${1:-}" = "--system" ]; then
   echo "== Packages (Fedora) =="
-  sudo dnf install -y starship eza bat fzf jq fastfetch btop papirus-icon-theme \
+  sudo dnf install -y starship eza bat fzf jq fastfetch btop papirus-icon-theme ImageMagick python3-gobject gtk3 \
     gnome-shell-extension-user-theme gnome-shell-extension-blur-my-shell plymouth-plugin-script || true
   echo "== Boot screen: hexagon_red =="
   sudo cp -r "$SRC/system/plymouth/hexagon_red" /usr/share/plymouth/themes/

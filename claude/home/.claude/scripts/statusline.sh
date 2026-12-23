@@ -84,7 +84,9 @@ W=$(width); M=4   # M: columns Claude Code keeps free at the right edge
 pad(){ printf '%s%*s%s' "$1" $(( W - $(vlen "$1") - $(vlen "$2") - M )) '' "$2"; }
 fits(){ [ "$W" -gt $(( $(vlen "$1") + $(vlen "$2") + M + 3 )) ]; }
 
-if fits "$l1" "$R1" && fits "$l2" "$R2"; then
+# Hide the hints with "shortcut_hints no" in ~/.config/kitty/tabs.conf
+hints=$(awk '$1=="shortcut_hints"{print $2}' "$HOME/.config/kitty/tabs.conf" 2>/dev/null)
+if [ "$hints" != no ] && fits "$l1" "$R1" && fits "$l2" "$R2"; then
   printf '%s\n%s' "$(pad "$l1" "$R1")" "$(pad "$l2" "$R2")"
 else
   printf '%s' "$l1"; [ -n "$l2" ] && printf '\n%s' "$l2"

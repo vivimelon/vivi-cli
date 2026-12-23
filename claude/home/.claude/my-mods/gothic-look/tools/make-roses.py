@@ -35,12 +35,18 @@ out = []
 for col, rows in layers.items():
     out.append(f'<g fill="{col}">')
     for y, cells in rows.items():
-        a, z = min(cells), max(cells)
-        s = ''.join(cells.get(i, '\u00a0') for i in range(a, z+1))
-        out.append(f'<text x="{a*CW}" y="{y*CH+12}" textLength="{len(s)*CW}">{escape(s)}</text>')
+        # Plain spaces only: the app rewrites a no-break space as '&nbsp;', which
+        # breaks the SVG and its 131,072 limit. A long gap starts a new <text>.
+        xs, runs = sorted(cells), []
+        for x in xs:
+            if runs and x - runs[-1][1] <= 40: runs[-1][1] = x
+            else: runs.append([x, x])
+        for a, z in runs:
+            t = ''.join(cells.get(i, ' ') for i in range(a, z+1))
+            out.append(f'<text x="{a*CW}" y="{y*CH+12}" textLength="{len(t)*CW}">{escape(t)}</text>')
     out.append('</g>')
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice">'
-       f'<rect width="{W}" height="{H}" fill="#0e0b10"/>'
+       '<style>text{white-space:pre}</style>' f'<rect width="{W}" height="{H}" fill="#0e0b10"/>'
        '<g font-family="JetBrainsMono Nerd Font Mono, JetBrains Mono, monospace" font-size="13.3" font-weight="700" style="font-variant-ligatures:none">'
        + ''.join(out) + '</g></svg>')
 open(f'{mod}/hooks/roses.ts', 'w').write(
@@ -48,3 +54,4 @@ open(f'{mod}/hooks/roses.ts', 'w').write(
 if len(sys.argv) > 3:
     open(sys.argv[3], 'w').write(svg)
 print('svg characters', len(svg), 'text rows', svg.count('<text'))
+assert '\u00a0' not in svg and len(svg) < 120000, 'the app would drop this scene'

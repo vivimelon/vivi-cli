@@ -26,7 +26,7 @@ Packages (starship, eza, bat, fzf, jq, fastfetch, btop, Papirus, User Themes, Bl
 | `home/.local/share/icons/` | Bibata cursor, Papirus-Dark-Carmine icons (links into Papirus, so install the package) |
 | `home/.local/share/fonts/` | Noto Symbols 2 (the installer downloads JetBrainsMono Nerd Font) |
 | `home/.local/share/gnome-shell/extensions/` | Tiling Shell, Quick Terminal (top-bar button), Ignore Tab Drags |
-| `gnome/` | Extension settings (blur, tiling layouts, user theme), Ctrl+Alt+T → kitty, Super+Enter → drop-down terminal, pre-rice settings for undo |
+| `gnome/` | Extension settings (blur, tiling layouts, user theme), Ctrl+Alt+T → kitty, Super+T → drop-down terminal, pre-rice settings for undo |
 | `system/plymouth/hexagon_red/` | Boot screen (adi1090x community theme) |
 | `extras/` | Organ and jazz notification sounds |
 | `docs/TERMINAL-HANDOVER.md` | Full original step-by-step guide |
@@ -43,8 +43,14 @@ Packages (starship, eza, bat, fzf, jq, fastfetch, btop, Papirus, User Themes, Bl
 - The `ignore-tab-drags@vivi` extension stops Tiling Shell popping up while you drag a tab.
 
 ## Drop-down terminal
-- Super+Enter or the top-bar button slides a terminal down (`quick-terminal@vivi`, settings in `~/.config/kitty/quick-access-terminal.conf`).
+- Super+T or the top-bar button slides a terminal down (`quick-terminal@vivi`, settings in `~/.config/kitty/quick-access-terminal.conf`).
+- The picture icon in Claude's prompt box slides up a tray of recent screenshots, downloads and copied images (`picture-button` mod draws it, kitty `tab_bar.py` catches the click, `pictures.py` is the tray). Needs ImageMagick (`magick`).
+- Right-click the `+` to split: a second kitty window with its own tabs opens beside this one (`tab_bar.py`, `split.py`; placed by the `quick-terminal@vivi` GNOME add-on; tab name length in `tabs.conf`).
+- Finished chats and questions show a small card you can reply from, only when you're not looking at that chat (`chat-cards` mod, `scripts/chat-card.py`; needs python3-gobject and GTK 3).
 - Both `@vivi` extensions are marked for GNOME 50; on another version, edit `shell-version` in their `metadata.json`.
+
+## Scrolling
+- `autoScrollEnabled` is `false` in `settings.json`, so the view stays put while Claude writes. It only works in fullscreen mode (`/tui fullscreen`).
 
 ## Notification sounds
 - Claude Code plays a cathedral bell and show a desktop pop-up: one deep toll when **done**, two higher tolls when **waiting** for you.

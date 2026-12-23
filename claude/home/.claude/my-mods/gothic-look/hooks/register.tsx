@@ -25,7 +25,7 @@ const { theme, problems } = makeColors({
 const LOOK: ThemeSetArgs = {
   colors: theme,
   overrideColorScheme: 'dark',
-  backdrop: { scene: 'gothic-roses', glass: { blur: 3, tint: '#0e0b10', opacity: 0.72 } },
+  backdrop: { scene: 'gothic-roses', glass: { blur: 0, tint: '#0e0b10', opacity: 0.45 } },
 }
 
 export const register: Register = on => {

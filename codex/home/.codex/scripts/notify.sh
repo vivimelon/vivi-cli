@@ -2,19 +2,20 @@
 # Desktop alert for Codex hooks: $1 = done | waiting
 # Sent through kitty itself, so clicking it jumps to the window/tab Codex is running in.
 in=$(cat)
-cwd=$(jq -r '.cwd // empty' <<<"$in" 2>/dev/null); dir=${cwd##*/}
+cwd=$(jq -r '.cwd // empty' <<<"$in" 2>/dev/null)
+id=$(jq -r '.session_id // empty' <<<"$in" 2>/dev/null)
+# The chat's own name, as Codex saved it
+name=$([ -n "$id" ] && grep -F "\"$id\"" "$HOME/.codex/session_index.jsonl" 2>/dev/null | tail -n 1 | jq -r '.thread_name // empty' 2>/dev/null)
+name=${name:-Codex}
 msg=$(jq -r '.message // (if .tool_name then "Wants to use " + .tool_name else empty end)' <<<"$in" 2>/dev/null)
 
 if [ "$1" = waiting ]; then
-  title="Codex needs you"; body="${msg:-Waiting for your input}${dir:+ ($dir)}"
+  title="$name needs you"; body="${msg:-Waiting for your input}"
   kicon=question; icon=dialog-question; sound=violin-waiting
 else
-  title="Codex is done"; body="Finished${dir:+ in $dir}"
+  title="$name"; body="Codex finished"
   kicon=info; icon=emblem-ok-symbolic; sound=violin-done
 fi
-
-# Sound first, fully detached, so Codex never waits on it.
-setsid -f paplay "$HOME/.local/share/sounds/codex/$sound.wav" </dev/null >/dev/null 2>&1
 
 in_kitty() { grep -qz '^KITTY_WINDOW_ID=' "/proc/$1/environ" 2>/dev/null; }
 
@@ -37,6 +38,19 @@ if [ -z "$tty" ]; then
     [ "$m" -gt "$best" ] && best=$m tty=/dev/$t
   done < <(ps -C codex -o pid=,tty=)
 fi
+
+# Looking at this very chat? Then stay quiet. (kitty's tab_bar.py notes the pane in front of you.)
+if [ -n "$tty" ]; then
+  for p in $(ps -t "${tty#/dev/}" -o pid=); do
+    env=$(tr '\0' '\n' <"/proc/$p/environ" 2>/dev/null)
+    wid=$(sed -n 's/^KITTY_WINDOW_ID=//p' <<<"$env"); kpid=$(sed -n 's/^KITTY_PID=//p' <<<"$env")
+    [ -n "$wid" ] && [ -n "$kpid" ] && break
+  done
+  [ -n "$wid" ] && [ "$(cat "${XDG_RUNTIME_DIR:-/tmp}/kitty-looking-at-$kpid" 2>/dev/null)" = "$wid" ] && exit 0
+fi
+
+# Sound fully detached, so Codex never waits on it.
+setsid -f paplay "$HOME/.local/share/sounds/codex/$sound.wav" </dev/null >/dev/null 2>&1
 
 kitten=$(command -v kitten || echo "$HOME/.local/bin/kitten")
 if [ -w "$tty" ] && code=$("$kitten" notify --only-print-escape-code -a "Codex" -n "$kicon" -s silent -- "$title" "$body" 2>/dev/null) && [ -n "$code" ]; then

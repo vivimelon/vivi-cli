@@ -7,6 +7,6 @@ command='__HOME__/.local/bin/kitty'
 name='Open Terminal (kitty)'
 
 [custom-keybindings/custom1]
-binding='<Super>Return'
+binding='<Super>t'
 command='__HOME__/.local/bin/quick-terminal'
 name='Drop-down terminal'

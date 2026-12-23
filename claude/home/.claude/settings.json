@@ -1,6 +1,6 @@
 {
   "env": {
-    "CLAUDE_CODE_PLUGIN_DIRS": "__HOME__/.claude/my-mods/red-prompts:__HOME__/.claude/my-mods/gothic-look"
+    "CLAUDE_CODE_PLUGIN_DIRS": "__HOME__/.claude/my-mods/red-prompts:__HOME__/.claude/my-mods/gothic-look:__HOME__/.claude/my-mods/picture-button:__HOME__/.claude/my-mods/chat-cards"
   },
   "hooks": {
     "Stop": [
@@ -52,6 +52,7 @@
     "mode": "hold"
   },
   "theme": "custom:gothic",
+  "preferredNotifChannel": "notifications_disabled",
   "voiceEnabled": true,
-  "preferredNotifChannel": "notifications_disabled"
+  "autoScrollEnabled": false
 }
