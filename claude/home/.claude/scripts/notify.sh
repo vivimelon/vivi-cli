@@ -9,6 +9,11 @@ if [ -n "$KITTY_WINDOW_ID" ] && [ "$(cat "$run/kitty-looking-at-$KITTY_PID" 2>/d
   exit 0
 fi
 
+# Running in a hidden tmux nobody is attached to (background tests)? Then stay quiet too.
+if [ -n "$TMUX" ] && clients=$(tmux -S "${TMUX%%,*}" list-clients 2>/dev/null) && [ -z "$clients" ]; then
+  exit 0
+fi
+
 # The chat's own name, as on its tab
 log=$(jq -r '.transcript_path // empty' <<<"$in" 2>/dev/null)
 name=$(grep -E '^\{"type":"(custom|ai)-title"' "$log" 2>/dev/null | tail -n 1 | jq -r '.customTitle // .aiTitle // empty' 2>/dev/null)
