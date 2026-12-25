@@ -4,6 +4,27 @@
 in=$(cat)
 cwd=$(jq -r '.cwd // empty' <<<"$in" 2>/dev/null)
 id=$(jq -r '.session_id // empty' <<<"$in" 2>/dev/null)
+log=$(jq -r '.transcript_path // empty' <<<"$in" 2>/dev/null)
+
+# Codex desktop app? It has its own alerts, which stay quiet while you are looking at it.
+# Ringing here as well meant a sound every time, even with the app in front of you.
+p=$PPID
+while [ "${p:-0}" -gt 1 ]; do
+  case $(readlink "/proc/$p/exe" 2>/dev/null) in /usr/lib/chatgpt/*) exit 0 ;; esac
+  p=$(ps -o ppid= -p "$p" | tr -d ' ')
+done
+
+# Background jobs (Codex tidying its memory, or scripted "codex exec" runs) are not your chats.
+case $cwd in "$HOME/.codex/memories"*) exit 0 ;; esac
+if [ -r "$log" ]; then
+  [ "$(head -n 1 "$log" | jq -r '.payload.originator // empty' 2>/dev/null)" = codex_exec ] && exit 0
+  # Approvals set to automatic review: Codex answers these itself, so nothing is waiting on you.
+  if [ "$1" = waiting ]; then
+    reviewer=$(grep -F '"type":"turn_context"' "$log" | tail -n 1 | jq -r '.payload.approvals_reviewer // empty' 2>/dev/null)
+    [ "$reviewer" = auto_review ] && exit 0
+  fi
+fi
+
 # The chat's own name, as Codex saved it
 name=$([ -n "$id" ] && grep -F "\"$id\"" "$HOME/.codex/session_index.jsonl" 2>/dev/null | tail -n 1 | jq -r '.thread_name // empty' 2>/dev/null)
 name=${name:-Codex}

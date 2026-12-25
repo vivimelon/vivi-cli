@@ -28,6 +28,12 @@ Codex uses recorded violin cues: a gentle descending phrase when **done**, and t
 
 Alerts are sent through kitty, so clicking one jumps to Codex's tab. Codex's background server has no terminal, so `notify.sh` picks the open Codex window in the same folder; with several in one folder it takes the one that drew to screen last, which can be the wrong one.
 
+`notify.sh` stays silent for:
+- the chat you are looking at in kitty
+- the Codex **desktop app**, which has its own alerts (silent while the app is focused; Settings > Notifications)
+- background work: memory tidying and `codex exec` runs
+- approvals set to automatic review, since Codex answers those itself
+
 ## Images and purple Codex styling
 - Claude keeps its crimson input, activity and model accents. Codex's custom footer and theme use purple.
 - Run `python3 ~/vivi-cli/codex/build-terminal.py` for the custom UI: purple typed/sent text and activity, plus thumbnails beneath messages with local image attachments.
