@@ -1,8 +1,15 @@
 if command -v eza >/dev/null; then
-  alias ls='eza --icons --group-directories-first'
-  alias ll='eza -l --icons --git --group-directories-first'
-  alias la='eza -la --icons --git --group-directories-first'
-  alias lt='eza --tree --level=2 --icons'
+  # Run by a script or an agent, a bare eza waits forever for names to be piped in; give it this folder instead.
+  eza() {
+    local arg here=(.)
+    [ -t 0 ] && here=()
+    for arg; do [[ $arg == -* ]] || here=(); done
+    command eza "$@" "${here[@]}"
+  }
+  alias ls='eza --icons=auto --group-directories-first'
+  alias ll='eza -l --icons=auto --git --group-directories-first'
+  alias la='eza -la --icons=auto --git --group-directories-first'
+  alias lt='eza --tree --level=2 --icons=auto'
 fi
 command -v bat >/dev/null && alias cat='bat --paging=never --style=plain' && export BAT_THEME="Catppuccin Mocha"
 command -v fzf >/dev/null && eval "$(fzf --bash)"
