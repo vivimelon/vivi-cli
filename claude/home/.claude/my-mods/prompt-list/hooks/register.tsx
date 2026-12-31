@@ -4,10 +4,10 @@ import type { Prompt, Shown } from './find'
 import { GLOVE } from './glove'
 
 // Ctrl+Up: top of the prompt you just sent, again for the one above. Ctrl+Down: next one.
-// Alt+Up: the list. The same three are buttons above the typing box.
+// Alt+Up: the list. The same three are the small pager above the typing box.
 const PANE = 'prompt-list'
 const BONE = '#D9CFC1', ASH = '#8A7E88', INK = '#F2E8DA', CRIMSON = '#E0475E', BAR = '#4A1A28', GOLD = '#D9B26A', PANEL = '#151018'
-const UP = '\u{F0143}', DOWN = '\u{F0140}', LIST = '\u{F0279}', SEARCH = '\u{F0349}'
+const UP = '\u{F0143}', DOWN = '\u{F0140}', SEARCH = '\u{F0349}'
 const GLOVE_COLUMNS = 5
 const SETTLING_MS = 900 // the chat reports where it landed a moment after a jump
 const KEEP_TITLES = 1500
@@ -23,10 +23,16 @@ let titles: Record<string, string> = {}
 let isNaming = false
 let typed = ''
 let picked = '' // id of the prompt the glove points at
+let counted = 0 // the number the pager last showed
 let reading = '' // id of an older prompt opened as text
 
 const rowOf = (p: Prompt) => p.ids.map(id => shown.get(id)).find(row => row)
 const inChat = () => prompts.filter(p => !gone.has(p.ids[0]!))
+// Which prompt you are reading, counted from 1, for the pager.
+const reached = () => {
+  const here = isAtFoot ? prompts.at(-1) : inChat().find(rowOf) ?? inChat()[above]
+  return here ? prompts.indexOf(here) + 1 : prompts.length
+}
 
 function merge(found: Prompt[]) {
   // A prompt just sent is on screen before it is in the log: keep it until the log has it.
@@ -202,6 +208,7 @@ export const register: Register = on => {
       if (!before && e.props.onScreen) cameFromTop = index === above && Date.now() - landed.at > SETTLING_MS
       if (e.props.onScreen) above = index
       else if (before) above = Math.max(0, cameFromTop ? index - 1 : index)
+      if (reached() !== counted) $.ui.invalidate('ui.render')
     }
     return next(e)
   })
@@ -234,18 +241,24 @@ export const register: Register = on => {
     isAtFoot = !e.props.view.isScrolledBack
     if (e.props.hasSurvey || prompts.length === 0) return next(e)
     const { Box, Button, Text } = $.ui.resolve(e)
-    const hasRoom = e.props.bodyColumns >= 84
-    const key = (text: string) => (hasRoom ? <Text color={ASH}>{` ${text}`}</Text> : '')
+    // One quiet pager at the right: ⌃ prompt 4 of 12 ⌄. What each part does, and its keys, show under the pointer.
+    counted = reached()
+    const hint = (scope: string, text: string, keys: string) => (
+      <Box display="none" hover={{ scope, display: 'flex' }}><Text color={ASH}>{`${text}  `}</Text><Text color={GOLD}>{keys}</Text></Box>
+    )
     return (
-      <Box flexDirection="row" gap={3}>
-        <Button key="up" plain onPress={() => step($, 'up')}>
-          <Text color={CRIMSON}>{UP}</Text><Text color={BONE}>{isAtFoot ? ' last prompt ' : ' prompt above'}</Text>{key('ctrl+↑')}
+      <Box flexDirection="row" justifyContent="flex-end" gap={2} width={e.props.bodyColumns}>
+        {hint('up', isAtFoot ? 'top of your last prompt' : 'prompt above', 'ctrl+↑')}
+        {hint('list', 'see all your prompts', 'alt+↑')}
+        {hint('down', 'next prompt', 'ctrl+↓')}
+        <Button key="up" plain hover={{ scope: 'up' }} onPress={() => step($, 'up')}>
+          <Text color={CRIMSON}>{UP}</Text>
         </Button>
-        <Button key="down" plain onPress={() => step($, 'down')}>
-          <Text color={CRIMSON}>{DOWN}</Text><Text color={BONE}> next</Text>{key('ctrl+↓')}
+        <Button key="list" plain hover={{ scope: 'list' }} onPress={() => open($)}>
+          <Text color={ASH}>prompt </Text><Text color={BONE}>{`${counted}`}</Text><Text color={ASH}>{` of ${prompts.length}`}</Text>
         </Button>
-        <Button key="list" plain onPress={() => open($)}>
-          <Text color={CRIMSON}>{LIST}</Text><Text color={BONE}> all prompts</Text>{key('alt+↑')}
+        <Button key="down" plain hover={{ scope: 'down' }} onPress={() => step($, 'down')}>
+          <Text color={isAtFoot ? ASH : CRIMSON}>{DOWN}</Text>
         </Button>
       </Box>
     )
