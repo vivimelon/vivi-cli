@@ -3,7 +3,7 @@ import { clean, firstWords, goDown, goUp, matches, parse, READ } from './find'
 import type { Prompt, Shown } from './find'
 
 // Ctrl+Up: top of the prompt you just sent, again for the one above. Ctrl+Down: next one.
-// Alt+Up: the list. The first two are also the arrows above the typing box.
+// Alt+Up: the list. All three are also buttons above the typing box.
 const PANE = 'prompt-list'
 const BONE = '#D9CFC1', ASH = '#8A7E88', INK = '#F2E8DA', CRIMSON = '#E0475E', BAR = '#4A1A28', GOLD = '#D9B26A', PANEL = '#151018'
 const SEARCH = '\u{F0349}'
@@ -213,6 +213,7 @@ export const register: Register = on => {
   })
 
   on('ui.key', { component: 'Pane', requestId: PANE }, async ($, e, next) => {
+    if (e.meta && e.key === 'up') { await $.ui.close({ id: PANE }); return {} } // the list button again
     if (reading) {
       if (e.key === 'escape' || e.key === 'left' || e.key === 'backspace') { reading = ''; $.ui.invalidate('ui.render'); return {} }
       return next(e)
@@ -228,8 +229,8 @@ export const register: Register = on => {
     return next(e) // everything else is typing, for the search field
   })
 
-  // Two arrows floating at the right, just above the typing box. Only drawn here: kitty notices a click on one
-  // (~/.config/kitty/tab_bar.py) and presses Ctrl+Up or Ctrl+Down. Real Buttons would have to sit in the
+  // The list button and two arrows, floating at the right just above the typing box. Only drawn here: kitty notices
+  // a click on one (~/.config/kitty/tab_bar.py) and presses Alt+Up, Ctrl+Up or Ctrl+Down. Real Buttons would have to sit in the
   // AbovePrompt band, where Claude Code adds a [-] to minimise it.
   on('ui.render', { component: 'BesidePrompt' }, ($, e, next) => {
     if (e.surface !== 'terminal' || e.props.view.agentId !== undefined) return next(e)
@@ -239,7 +240,7 @@ export const register: Register = on => {
     return (
       <Box width={0} height={1}>
         <Box position="absolute" anchor="above" right={1}>
-          <Client key="arrows" module="./arrows.tsx" props={null} width={6} height={1} />
+          <Client key="arrows" module="./arrows.tsx" props={null} width={9} height={1} />
         </Box>
       </Box>
     )
