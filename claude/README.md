@@ -51,7 +51,7 @@ Packages (starship, eza, bat, fzf, jq, fastfetch, btop, Papirus, User Themes, Bl
 
 ## Screens: laptop position and size
 - Super+Ctrl+←/→/↑/↓ tells GNOME the laptop is left of, right of, above or below the external monitor.
-- Super+Ctrl+= / - makes everything bigger or smaller on every screen, Super+Ctrl+0 goes back to 100%.
+- Super+Ctrl+= / - makes everything on the laptop screen bigger or smaller, Super+Ctrl+0 goes back to 100%. The external monitor is never resized.
 - Both run `~/.local/bin/screens`. Works with the laptop alone or any single monitor. Test without applying: `screens left --check`.
 - Changes are temporary on purpose (GNOME asks "Keep changes?" for permanent ones), so press again if replugging or a restart resets them.
 

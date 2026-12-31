@@ -34,14 +34,14 @@ name='Laptop is below the monitor'
 [custom-keybindings/custom6]
 binding='<Super><Control>equal'
 command='__HOME__/.local/bin/screens bigger'
-name='Everything bigger'
+name='Laptop screen: everything bigger'
 
 [custom-keybindings/custom7]
 binding='<Super><Control>minus'
 command='__HOME__/.local/bin/screens smaller'
-name='Everything smaller'
+name='Laptop screen: everything smaller'
 
 [custom-keybindings/custom8]
 binding='<Super><Control>0'
 command='__HOME__/.local/bin/screens normal'
-name='Everything back to normal size'
+name='Laptop screen: normal size'

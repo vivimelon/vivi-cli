@@ -2,7 +2,7 @@
 """Arrange and resize the screens from keyboard shortcuts (GNOME on Wayland).
 
   screens left|right|above|below    where the laptop sits next to the monitor
-  screens bigger|smaller|normal     size of everything, on every screen
+  screens bigger|smaller|normal     size of everything on the laptop screen only
   add --check                       ask GNOME if it is valid, without applying it
 
 Works with the laptop alone or with any single external monitor. Resolution,
@@ -69,7 +69,7 @@ def resize(screens, how):
     steps = []
     for size in sorted(screens[0]["scales"]):
         shared = all(any(abs(size - o) < 0.01 for o in s["scales"]) for s in screens)
-        if shared and size >= 1 and (not steps or size / steps[-1] > 1.15):
+        if shared and size >= 1 and (not steps or size / steps[-1] > 1.1):
             steps.append(size)
     for s in screens:
         now = s["scale"]
@@ -100,6 +100,9 @@ def main():
     if len(used) > 1 and not mirrored and (len(laptop), len(external)) != (1, 1):
         stop("This only works with the laptop plus one monitor.")
 
+    if action in SIZES and not any(s["on"] for s in laptop):
+        stop("The laptop screen is off.")
+
     for s in used:
         measure(s, scaled)
     if len(used) > 1 and not mirrored:
@@ -109,7 +112,7 @@ def main():
             lap["primary"], ext["primary"] = True, False
     if action in SIZES:
         before = [s["scale"] for s in used]
-        resize(used, action)
+        resize(used if mirrored else laptop, action)  # mirrored screens share one size
         if [s["scale"] for s in used] == before:
             return  # already at the biggest or smallest size
         for s in used:
