@@ -157,9 +157,10 @@ def state_of(window):
     r = window.program_status.most_urgent()
     state = r.state.name if r is not None and r.state.name in URGENCY else ''
     if state == 'working':
-        # Claude keeps saying "working" after its reply while a command it started is still running
+        # Claude keeps saying "working" after its reply while something it started is still running
+        # ("1 shell still running", "1 shell, 1 monitor still running")
         main = window.program_status.records.get('')
-        if main is not None and re.fullmatch(r'\d+ shells? still running', main.msg or ''):
+        if main is not None and re.fullmatch(r'\d+ [\w ]+(, \d+ [\w ]+)* still running', main.msg or ''):
             return 'background'
     return state
 
@@ -555,6 +556,7 @@ def _():
 
 
 PICTURES = '\U000f02e9'  # drawn in Claude's prompt box by the picture-button mod
+UP, DOWN = '\U000f0143', '\U000f0140'  # drawn above it by the prompt-list mod, three cells apart
 
 
 def open_picture_tray(window):
@@ -607,8 +609,25 @@ def _install_picture_button():
         line = screen.line(y)
         return any(line[c] == PICTURES for c in range(max(0, x - 7), min(screen.columns, x + 2)))
 
+    def arrow_at(window):
+        """The key an arrow of the prompt-list mod stands for, if the pointer is on one."""
+        pos = window.current_mouse_position()
+        if not pos or pos['cell_y'] < window.screen.lines // 2:
+            return None
+        x, line, columns = pos['cell_x'], window.screen.line(pos['cell_y']), window.screen.columns
+        for c in range(max(0, x - 1), min(columns, x + 2)):
+            if line[c] == UP and c + 3 < columns and line[c + 3] == DOWN:
+                return 'ctrl+up'
+            if line[c] == DOWN and c >= 3 and line[c - 3] == UP:
+                return 'ctrl+down'
+        return None
+
     def on_mouse_event(self, event):
         try:
+            if event['button'] == GLFW_MOUSE_BUTTON_LEFT and not event['mods'] and (key := arrow_at(self)):
+                if event['repeat_count'] == -1:  # button released
+                    self.send_key(key)
+                return True
             if event['button'] == GLFW_MOUSE_BUTTON_LEFT and not event['mods'] and on_icon(self):
                 if event['repeat_count'] == -1:  # button released
                     open_picture_tray(self)

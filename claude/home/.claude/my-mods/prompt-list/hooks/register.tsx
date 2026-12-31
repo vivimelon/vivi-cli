@@ -1,14 +1,13 @@
 import type { EngineInterface, Register } from 'claude-code'
 import { clean, firstWords, goDown, goUp, matches, parse, READ } from './find'
 import type { Prompt, Shown } from './find'
-import { GLOVE } from './glove'
 
 // Ctrl+Up: top of the prompt you just sent, again for the one above. Ctrl+Down: next one.
-// Alt+Up: the list. The same three are the small pager above the typing box.
+// Alt+Up: the list. The first two are also the arrows above the typing box.
 const PANE = 'prompt-list'
 const BONE = '#D9CFC1', ASH = '#8A7E88', INK = '#F2E8DA', CRIMSON = '#E0475E', BAR = '#4A1A28', GOLD = '#D9B26A', PANEL = '#151018'
-const UP = '\u{F0143}', DOWN = '\u{F0140}', SEARCH = '\u{F0349}'
-const GLOVE_COLUMNS = 5
+const SEARCH = '\u{F0349}'
+const MARK_COLUMNS = 2
 const SETTLING_MS = 900 // the chat reports where it landed a moment after a jump
 const KEEP_TITLES = 1500
 
@@ -22,17 +21,11 @@ let landed = { index: -1, at: 0 }
 let titles: Record<string, string> = {}
 let isNaming = false
 let typed = ''
-let picked = '' // id of the prompt the glove points at
-let counted = 0 // the number the pager last showed
+let picked = '' // id of the prompt picked in the list
 let reading = '' // id of an older prompt opened as text
 
 const rowOf = (p: Prompt) => p.ids.map(id => shown.get(id)).find(row => row)
 const inChat = () => prompts.filter(p => !gone.has(p.ids[0]!))
-// Which prompt you are reading, counted from 1, for the pager.
-const reached = () => {
-  const here = isAtFoot ? prompts.at(-1) : inChat().find(rowOf) ?? inChat()[above]
-  return here ? prompts.indexOf(here) + 1 : prompts.length
-}
 
 function merge(found: Prompt[]) {
   // A prompt just sent is on screen before it is in the log: keep it until the log has it.
@@ -164,7 +157,7 @@ function move($: EngineInterface, by: number) {
   picked = next.ids[0]!
   $.ui.invalidate('ui.render')
   void $.ui.scroll({ in: PANE, to: { key: `row:${picked}` }, block: 'nearest' })
-  void jump($, next, Date.now()) // the chat follows the glove
+  void jump($, next, Date.now()) // the chat follows the picked prompt
 }
 
 export const register: Register = on => {
@@ -208,7 +201,6 @@ export const register: Register = on => {
       if (!before && e.props.onScreen) cameFromTop = index === above && Date.now() - landed.at > SETTLING_MS
       if (e.props.onScreen) above = index
       else if (before) above = Math.max(0, cameFromTop ? index - 1 : index)
-      if (reached() !== counted) $.ui.invalidate('ui.render')
     }
     return next(e)
   })
@@ -236,36 +228,25 @@ export const register: Register = on => {
     return next(e) // everything else is typing, for the search field
   })
 
-  on('ui.render', { component: 'AbovePrompt' }, ($, e, next) => {
+  // Two arrows floating at the right, just above the typing box. Only drawn here: kitty notices a click on one
+  // (~/.config/kitty/tab_bar.py) and presses Ctrl+Up or Ctrl+Down. Real Buttons would have to sit in the
+  // AbovePrompt band, where Claude Code adds a [-] to minimise it.
+  on('ui.render', { component: 'BesidePrompt' }, ($, e, next) => {
     if (e.surface !== 'terminal' || e.props.view.agentId !== undefined) return next(e)
     isAtFoot = !e.props.view.isScrolledBack
-    if (e.props.hasSurvey || prompts.length === 0) return next(e)
-    const { Box, Button, Text } = $.ui.resolve(e)
-    // One quiet pager at the right: ⌃ prompt 4 of 12 ⌄. What each part does, and its keys, show under the pointer.
-    counted = reached()
-    const hint = (scope: string, text: string, keys: string) => (
-      <Box display="none" hover={{ scope, display: 'flex' }}><Text color={ASH}>{`${text}  `}</Text><Text color={GOLD}>{keys}</Text></Box>
-    )
+    if (prompts.length === 0) return next(e)
+    const { Box, Client } = $.ui.resolve(e)
     return (
-      <Box flexDirection="row" justifyContent="flex-end" gap={2} width={e.props.bodyColumns}>
-        {hint('up', isAtFoot ? 'top of your last prompt' : 'prompt above', 'ctrl+↑')}
-        {hint('list', 'see all your prompts', 'alt+↑')}
-        {hint('down', 'next prompt', 'ctrl+↓')}
-        <Button key="up" plain hover={{ scope: 'up' }} onPress={() => step($, 'up')}>
-          <Text color={CRIMSON}>{UP}</Text>
-        </Button>
-        <Button key="list" plain hover={{ scope: 'list' }} onPress={() => open($)}>
-          <Text color={ASH}>prompt </Text><Text color={BONE}>{`${counted}`}</Text><Text color={ASH}>{` of ${prompts.length}`}</Text>
-        </Button>
-        <Button key="down" plain hover={{ scope: 'down' }} onPress={() => step($, 'down')}>
-          <Text color={isAtFoot ? ASH : CRIMSON}>{DOWN}</Text>
-        </Button>
+      <Box width={0} height={1}>
+        <Box position="absolute" anchor="above" right={1}>
+          <Client key="arrows" module="./arrows.tsx" props={null} width={6} height={1} />
+        </Box>
       </Box>
     )
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, ($, e) => {
-    const { Box, Button, Image, Input, Text } = $.ui.resolve(e as typeof e & { surface: 'terminal' })
+    const { Box, Button, Input, Text } = $.ui.resolve(e as typeof e & { surface: 'terminal' })
     const width = e.props.bodyColumns
     const open = prompts.find(p => p.ids.includes(reading))
     if (reading && open) {
@@ -282,8 +263,7 @@ export const register: Register = on => {
     const chosen = list.find(p => p.ids.includes(picked))
     const today = prompts.at(-1)?.day
     const isSmall = e.props.scroll.bodyRows < 14 // a small window: one line each, so more fit
-    const gloveColumns = isSmall ? 3 : GLOVE_COLUMNS
-    const wordsWidth = width - gloveColumns - 3
+    const wordsWidth = width - MARK_COLUMNS - 2
     const searchLine = (
       <Box flexDirection="row" width={isSmall ? 36 : width - 1}>
         <Text color={CRIMSON}>{`${SEARCH} `}</Text>
@@ -309,11 +289,7 @@ export const register: Register = on => {
             return (
               <Button key={`row:${id}`} plain onPress={() => choose($, p)}>
                 <Box flexDirection="row" width={width - 1} backgroundColor={isPicked ? BAR : undefined}>
-                  <Box width={gloveColumns + 1} height={isSmall ? 1 : 2}>
-                    {isPicked
-                      ? <Image source={{ png: GLOVE }} columns={gloveColumns} rows={isSmall ? 1 : 2} alt=" ☞" />
-                      : <Text> </Text>}
-                  </Box>
+                  <Box width={MARK_COLUMNS}><Text color={CRIMSON}>{isPicked ? '❯' : ' '}</Text></Box>
                   {isSmall
                     ? <Box width={wordsWidth}>
                         <Text wrap="truncate-end" color={wordsColor}>

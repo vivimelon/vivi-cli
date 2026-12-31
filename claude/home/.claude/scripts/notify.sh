@@ -4,6 +4,17 @@
 in=$(cat)
 run="${XDG_RUNTIME_DIR:-/tmp}"
 
+# A chat Claude started itself (tests, helpers), or a one-off `claude -p`? Those are not yours: no alert.
+p=$PPID
+while [ "${p:-0}" -gt 1 ]; do
+  if [ "$(cat "/proc/$p/comm" 2>/dev/null)" = claude ]; then
+    tr '\0' '\n' <"/proc/$p/environ" 2>/dev/null | grep -qx 'CLAUDE_CODE_CHILD_SESSION=1' && exit 0
+    tr '\0' '\n' <"/proc/$p/cmdline" 2>/dev/null | grep -qxE -- '-p|--print' && exit 0
+    break
+  fi
+  p=$(ps -o ppid= -p "$p" | tr -d ' ')
+done
+
 # Looking at this very chat? Then stay quiet. (kitty's tab_bar.py notes the pane in front of you.)
 if [ -n "$KITTY_WINDOW_ID" ] && [ "$(cat "$run/kitty-looking-at-$KITTY_PID" 2>/dev/null)" = "$KITTY_WINDOW_ID" ]; then
   exit 0

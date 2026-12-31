@@ -32,6 +32,21 @@ def parents():
         pid = int(rest.split()[1])
 
 
+def started_by_claude():
+    """A chat Claude opened itself (tests, helpers), or a one-off `claude -p`: not yours, so no card."""
+    for pid, name in parents():
+        if name == 'claude':
+            try:
+                with open(f'/proc/{pid}/environ', 'rb') as f:
+                    env = f.read().split(b'\0')
+                with open(f'/proc/{pid}/cmdline', 'rb') as f:
+                    args = f.read().split(b'\0')
+            except OSError:
+                return False
+            return b'CLAUDE_CODE_CHILD_SESSION=1' in env or b'-p' in args or b'--print' in args
+    return False
+
+
 def terminal():
     for pid, _ in parents():
         try:
@@ -314,7 +329,7 @@ def main():
                 return
         return
     job = json.loads(sys.stdin.readline())
-    if job['kind'] == 'done' and looking():
+    if started_by_claude() or (job['kind'] == 'done' and looking()):
         return
     job['title'] = chat_title(job.get('session'))
     show(job)
