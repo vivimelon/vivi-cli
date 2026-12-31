@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Fix-it key: select text, press Super+F, Claude fixes the typos in place.
+The selected text is sent to Claude (Anthropic). Nothing is kept on disk."""
+import fcntl, os, pathlib, subprocess, sys, time
+H = pathlib.Path.home()
+RUN = pathlib.Path(os.environ["XDG_RUNTIME_DIR"]) / "fixit"
+RUN.mkdir(mode=0o700, exist_ok=True)
+OUT, NOTE = RUN / "out", RUN / "note-id"
+MAX = 6000
+
+def say(msg, ms=4000):
+    if os.environ.get("FIXIT_DEBUG"): print("say:", msg, flush=True)
+    cmd = ["notify-send", "-p", "-e", "-a", "Fix it", "-t", str(ms)]
+    if NOTE.exists(): cmd += ["-r", NOTE.read_text().strip()]
+    r = subprocess.run(cmd + ["Fix it", msg], capture_output=True, text=True)
+    if r.stdout.strip().isdigit(): NOTE.write_text(r.stdout)
+
+def selection():
+    try:
+        r = subprocess.run(["wl-paste", "-p", "-n", "-t", "text"], capture_output=True, timeout=3)
+        return r.stdout.decode("utf8", "replace") if r.returncode == 0 else ""
+    except subprocess.TimeoutExpired:
+        return ""
+
+def main():
+    lock = open(RUN / "lock", "w")
+    try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError: return
+    text = selection()
+    core = text.strip()
+    if not core: return say("Select some text first, then press Super+F.")
+    if len(core) > MAX: return say(f"That's too long ({len(core)} letters). Select up to {MAX}.")
+    say("Fixing…", 30000)
+    try:
+        r = subprocess.run([str(H / ".local/bin/claude"), "-p", "--model", "claude-haiku-5-5", "--tools", "",
+            "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence",
+            "--system-prompt", (H / ".local/share/fixit/prompt.txt").read_text()],
+            input=f"<text>{core}</text>", capture_output=True, text=True, timeout=45, cwd=RUN)
+    except subprocess.TimeoutExpired:
+        return say("Claude took too long. Your text is unchanged.")
+    fixed = r.stdout.strip().removeprefix("<text>").removesuffix("</text>").strip()
+    if r.returncode or not fixed:
+        print(r.stdout, r.stderr, file=sys.stderr)
+        return say("Couldn't reach Claude. Your text is unchanged.")
+    if fixed == core: return say("Nothing to fix.")
+    start = text[:len(text) - len(text.lstrip())]
+    end = text[len(text.rstrip()):]
+    # Different selection now, or a suspicious answer: don't paste over anything
+    if selection() != text or not 0.6 < len(fixed) / len(core) < 1.6 + 10 / len(core):
+        subprocess.run(["wl-copy"], input=fixed.encode())
+        return say("Not pasted, to be safe. The fixed text is copied: press Ctrl+V.", 8000)
+    OUT.write_text(start + fixed + end)
+    time.sleep(0.4)   # reading the selection takes focus for a moment; let it return
+    p = subprocess.run(["/usr/local/bin/espanso", "match", "exec", "-t", ";;fixit-paste"], capture_output=True, text=True)
+    if p.returncode:
+        subprocess.run(["wl-copy"], input=fixed.encode())
+        return say("Couldn't paste. The fixed text is copied: press Ctrl+V.", 8000)
+    time.sleep(1.5)
+    OUT.unlink(missing_ok=True)
+    subprocess.run(["wl-copy", "-p", "--clear"])   # so a second press can't paste it twice
+    say("Fixed. Ctrl+Z to undo.", 2500)
+
+main()

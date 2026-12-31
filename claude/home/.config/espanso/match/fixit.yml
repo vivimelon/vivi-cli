@@ -1,0 +1,11 @@
+# Used by the fix-it key (~/.local/bin/fixit); not meant to be typed
+matches:
+  - trigger: ";;fixit-paste"
+    replace: "{{fixed}}"
+    force_mode: clipboard
+    vars:
+      - name: fixed
+        type: shell
+        params:
+          cmd: 'cat "$XDG_RUNTIME_DIR/fixit/out"'
+          trim: false
