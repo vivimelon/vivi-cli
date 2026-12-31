@@ -46,6 +46,7 @@ Packages (starship, eza, bat, fzf, jq, fastfetch, btop, Papirus, User Themes, Bl
 - Super+T or the top-bar button slides a terminal down (`quick-terminal@vivi`, settings in `~/.config/kitty/quick-access-terminal.conf`).
 - Super+F fixes typos in the selected text with Claude Haiku (`~/.local/bin/fixit`, wording rules in `~/.local/share/fixit/prompt.txt`). It pastes through Espanso, which must be installed separately; test messages: `FIXIT_DEBUG=1 fixit`.
 - The picture icon in Claude's prompt box slides up a tray of recent screenshots, downloads and copied images (`picture-button` mod draws it, kitty `tab_bar.py` catches the click, `pictures.py` is the tray). Needs ImageMagick (`magick`).
+- Jump back to anything you asked (`prompt-list` mod): buttons above the typing box, or Ctrl+Up for the top of the prompt you just sent (again for the one above), Ctrl+Down for the next, Alt+Up or `/prompts` for a searchable list with a glove pointer. Haiku writes the short titles. Needs `jq`.
 - Right-click the `+` to split: a second kitty window with its own tabs opens beside this one (`tab_bar.py`, `split.py`; placed by the `quick-terminal@vivi` GNOME add-on; tab name length in `tabs.conf`).
 - Finished chats and questions show a small card you can reply from, only when you're not looking at that chat (`chat-cards` mod, `scripts/chat-card.py`; needs python3-gobject and GTK 3).
 - The `@vivi` extensions are marked for GNOME 50; on another version, edit `shell-version` in their `metadata.json`.
