@@ -1,0 +1,6 @@
+{
+  "uuid": "screen-edge-slide@vivi",
+  "name": "Screen Edge Slide",
+  "description": "When two screens differ in size, lets the mouse cross where the edges don't line up instead of getting stuck.",
+  "shell-version": ["50"]
+}
