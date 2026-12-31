@@ -26,7 +26,7 @@ Packages (starship, eza, bat, fzf, jq, fastfetch, btop, Papirus, User Themes, Bl
 | `home/.local/share/icons/` | Bibata cursor, Papirus-Dark-Carmine icons (links into Papirus, so install the package) |
 | `home/.local/share/fonts/` | Noto Symbols 2 (the installer downloads JetBrainsMono Nerd Font) |
 | `home/.local/share/gnome-shell/extensions/` | Tiling Shell, Quick Terminal (top-bar button), Ignore Tab Drags |
-| `gnome/` | Extension settings (blur, tiling layouts, user theme), Ctrl+Alt+T → kitty, Super+T → drop-down terminal, Super+Ctrl+arrows → laptop position, pre-rice settings for undo |
+| `gnome/` | Extension settings (blur, tiling layouts, user theme), Ctrl+Alt+T → kitty, Super+T → drop-down terminal, Super+Ctrl+arrows → laptop position, Super+Ctrl+=/-/0 → size, pre-rice settings for undo |
 | `system/plymouth/hexagon_red/` | Boot screen (adi1090x community theme) |
 | `extras/` | Organ and jazz notification sounds |
 | `docs/TERMINAL-HANDOVER.md` | Full original step-by-step guide |
@@ -49,10 +49,11 @@ Packages (starship, eza, bat, fzf, jq, fastfetch, btop, Papirus, User Themes, Bl
 - Finished chats and questions show a small card you can reply from, only when you're not looking at that chat (`chat-cards` mod, `scripts/chat-card.py`; needs python3-gobject and GTK 3).
 - Both `@vivi` extensions are marked for GNOME 50; on another version, edit `shell-version` in their `metadata.json`.
 
-## Laptop position next to the monitor
-- Super+Ctrl+←/→/↑/↓ tells GNOME the laptop is left of, right of, above or below the external monitor (`~/.local/bin/laptop-side`).
-- Works with any single monitor; keeps resolution, scale and the main screen. Test without applying: `laptop-side left --check`.
-- The change is temporary on purpose (GNOME asks "Keep changes?" for permanent ones), so press it again if replugging or a restart resets it.
+## Screens: laptop position and size
+- Super+Ctrl+←/→/↑/↓ tells GNOME the laptop is left of, right of, above or below the external monitor.
+- Super+Ctrl+= / - makes everything bigger or smaller on every screen, Super+Ctrl+0 goes back to 100%.
+- Both run `~/.local/bin/screens`. Works with the laptop alone or any single monitor. Test without applying: `screens left --check`.
+- Changes are temporary on purpose (GNOME asks "Keep changes?" for permanent ones), so press again if replugging or a restart resets them.
 
 ## Notification sounds
 - Claude Code plays a cathedral bell and show a desktop pop-up: one deep toll when **done**, two higher tolls when **waiting** for you.

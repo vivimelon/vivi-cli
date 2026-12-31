@@ -1,0 +1,131 @@
+#!/usr/bin/python3
+"""Arrange and resize the screens from keyboard shortcuts (GNOME on Wayland).
+
+  screens left|right|above|below    where the laptop sits next to the monitor
+  screens bigger|smaller|normal     size of everything, on every screen
+  add --check                       ask GNOME if it is valid, without applying it
+
+Works with the laptop alone or with any single external monitor. Resolution,
+rotation and which screen is primary never change. Side by side lines up the
+bottom edges, above/below lines up the centres.
+"""
+import subprocess
+import sys
+
+from gi.repository import Gio, GLib
+
+NAME, PATH = "org.gnome.Mutter.DisplayConfig", "/org/gnome/Mutter/DisplayConfig"
+VERIFY, TEMPORARY = 0, 1  # "persistent" (2) would pop up a "Keep changes?" box every time
+SIDES, SIZES = ("left", "right", "above", "below"), ("bigger", "smaller", "normal")
+
+
+def stop(message):
+    print(message, file=sys.stderr)
+    subprocess.run(["notify-send", "-a", "Displays", "Screens", message], check=False)
+    sys.exit(1)
+
+
+def call(method, args=None):
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+    return bus.call_sync(NAME, PATH, NAME, method, args, None, Gio.DBusCallFlags.NONE, 5000, None)
+
+
+def screen(monitor, logicals):
+    (connector, *_), modes, props = monitor
+    mode = next((m for m in modes if m[6].get("is-current")), None) or next(
+        (m for m in modes if m[6].get("is-preferred")), modes[0])
+    logical = next((l for l in logicals if any(s[0] == connector for s in l[5])), None)
+    x, y, scale, transform, primary = logical[:5] if logical else (0, 0, mode[4], 0, False)
+    keep = {k: GLib.Variant("u", props[k]) for k in ("color-mode", "rgb-range") if k in props}
+    return {"connector": connector, "id": (connector, mode[0], keep), "on": logical is not None,
+            "x": x, "y": y, "scale": scale, "scales": mode[5], "transform": transform,
+            "primary": primary, "pixels": mode[1:3], "builtin": bool(props.get("is-builtin"))}
+
+
+def measure(s, scaled):
+    """Width and height as GNOME counts them when placing screens."""
+    w, h = s["pixels"][::-1] if s["transform"] % 2 else s["pixels"]
+    s["w"], s["h"] = (round(w / s["scale"]), round(h / s["scale"])) if scaled else (w, h)
+
+
+def current_side(lap, ext):
+    if lap["x"] + lap["w"] <= ext["x"]:
+        return "left"
+    if lap["x"] >= ext["x"] + ext["w"]:
+        return "right"
+    return "above" if lap["y"] < ext["y"] else "below"
+
+
+def place(lap, ext, side):
+    middle, bottom = (ext["w"] - lap["w"]) // 2, ext["h"] - lap["h"]
+    x, y = {"left": (-lap["w"], bottom), "right": (ext["w"], bottom),
+            "above": (middle, -lap["h"]), "below": (middle, ext["h"])}[side]
+    left, top = min(x, 0), min(y, 0)  # GNOME wants the top-left corner at 0,0
+    ext["x"], ext["y"], lap["x"], lap["y"] = -left, -top, x - left, y - top
+
+
+def resize(screens, how):
+    # Sizes every screen can show, skipping ones too close together to notice.
+    steps = []
+    for size in sorted(screens[0]["scales"]):
+        shared = all(any(abs(size - o) < 0.01 for o in s["scales"]) for s in screens)
+        if shared and size >= 1 and (not steps or size / steps[-1] > 1.15):
+            steps.append(size)
+    for s in screens:
+        now = s["scale"]
+        if how == "bigger":
+            want = next((n for n in steps if n > now + 0.01), now)
+        elif how == "smaller":
+            want = next((n for n in reversed(steps) if n < now - 0.01), now)
+        else:
+            want = 1.0
+        s["scale"] = min(s["scales"], key=lambda o: abs(o - want))
+
+
+def main():
+    action = sys.argv[1] if len(sys.argv) > 1 else ""
+    if action not in SIDES + SIZES:
+        sys.exit(__doc__)
+
+    serial, monitors, logicals, state = call("GetCurrentState").unpack()
+    scaled = state.get("layout-mode", 1) == 1
+    every = [screen(m, logicals) for m in monitors]
+    laptop = [s for s in every if s["builtin"]]
+    external = [s for s in every if not s["builtin"]]
+    used = every if action in SIDES else [s for s in every if s["on"]]
+    mirrored = action in SIZES and len(used) > 1 and len(logicals) == 1
+
+    if action in SIDES and not external:
+        stop("No monitor is plugged in.")
+    if len(used) > 1 and not mirrored and (len(laptop), len(external)) != (1, 1):
+        stop("This only works with the laptop plus one monitor.")
+
+    for s in used:
+        measure(s, scaled)
+    if len(used) > 1 and not mirrored:
+        lap, ext = laptop[0], external[0]
+        side = action if action in SIDES else current_side(lap, ext)
+        if lap["primary"] == ext["primary"]:  # was mirrored, or neither
+            lap["primary"], ext["primary"] = True, False
+    if action in SIZES:
+        before = [s["scale"] for s in used]
+        resize(used, action)
+        if [s["scale"] for s in used] == before:
+            return  # already at the biggest or smallest size
+        for s in used:
+            measure(s, scaled)
+
+    if mirrored:
+        groups = [(0, 0, used[0]["scale"], used[0]["transform"], True, [s["id"] for s in used])]
+    else:
+        if len(used) > 1:
+            place(lap, ext, side)
+        groups = [(s["x"], s["y"], s["scale"], s["transform"], s["primary"], [s["id"]]) for s in used]
+    try:
+        call("ApplyMonitorsConfig", GLib.Variant("(uua(iiduba(ssa{sv}))a{sv})", (
+            serial, VERIFY if "--check" in sys.argv else TEMPORARY, groups, {})))
+    except GLib.Error as error:
+        stop(f"GNOME refused the change: {error.message}")
+
+
+main()

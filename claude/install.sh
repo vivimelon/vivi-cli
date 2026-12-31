@@ -36,7 +36,7 @@ find . \( -type f -o -type l \) | while read -r f; do
 done
 fc-cache -f >/dev/null 2>&1 || true
 sed -i "s#__HOME__#$HOME#g" "$HOME/.claude/settings.json"
-chmod +x "$HOME"/.claude/scripts/*.sh "$HOME/.local/bin/quick-terminal" "$HOME/.local/bin/laptop-side"
+chmod +x "$HOME"/.claude/scripts/*.sh "$HOME/.local/bin/quick-terminal" "$HOME/.local/bin/screens"
 
 
 echo "== Shell aliases =="
