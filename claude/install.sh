@@ -36,7 +36,7 @@ find . \( -type f -o -type l \) | while read -r f; do
 done
 fc-cache -f >/dev/null 2>&1 || true
 sed -i "s#__HOME__#$HOME#g" "$HOME/.claude/settings.json"
-chmod +x "$HOME"/.claude/scripts/*.sh "$HOME/.local/bin/quick-terminal"
+chmod +x "$HOME"/.claude/scripts/*.sh "$HOME/.local/bin/quick-terminal" "$HOME/.local/bin/laptop-side"
 
 
 echo "== Shell aliases =="
@@ -51,7 +51,7 @@ for p in "$HOME"/.mozilla/firefox/*.default* "$HOME"/.config/mozilla/firefox/*.d
 done
 
 if command -v gsettings >/dev/null && gsettings list-schemas | grep -q org.gnome.shell; then
-  echo "== GNOME look, extensions, Ctrl+Alt+T =="
+  echo "== GNOME look, extensions, shortcuts =="
   gsettings set org.gnome.desktop.interface color-scheme prefer-dark
   gsettings set org.gnome.desktop.interface accent-color red 2>/dev/null || true
   gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark-Carmine

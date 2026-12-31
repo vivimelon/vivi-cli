@@ -1,0 +1,80 @@
+#!/usr/bin/python3
+"""Tell GNOME where the laptop sits next to the monitor.
+
+  laptop-side left|right|above|below [--check]
+
+--check asks GNOME whether the layout is valid without applying it.
+Works with any single external monitor; keeps each screen's resolution, scale,
+rotation and which one is primary. Side by side lines up the bottom edges,
+above/below lines up the centres.
+"""
+import subprocess
+import sys
+
+from gi.repository import Gio, GLib
+
+NAME, PATH = "org.gnome.Mutter.DisplayConfig", "/org/gnome/Mutter/DisplayConfig"
+VERIFY, TEMPORARY = 0, 1  # "persistent" (2) would pop up a "Keep changes?" box every time
+
+
+def stop(message):
+    print(message, file=sys.stderr)
+    subprocess.run(["notify-send", "-a", "Displays", "Laptop position", message], check=False)
+    sys.exit(1)
+
+
+def call(method, args=None):
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+    return bus.call_sync(NAME, PATH, NAME, method, args, None, Gio.DBusCallFlags.NONE, 5000, None)
+
+
+def screen(monitor, logicals):
+    (connector, *_), modes, props = monitor
+    mode = next((m for m in modes if m[6].get("is-current")), None) or next(
+        (m for m in modes if m[6].get("is-preferred")), modes[0])
+    logical = next((l for l in logicals if any(s[0] == connector for s in l[5])), None)
+    scale, transform, primary = logical[2:5] if logical else (mode[4], 0, False)
+    width, height = mode[1], mode[2]
+    if transform % 2:  # rotated a quarter turn
+        width, height = height, width
+    keep = {k: GLib.Variant("u", props[k]) for k in ("color-mode", "rgb-range") if k in props}
+    return {"id": (connector, mode[0], keep), "scale": scale, "transform": transform,
+            "primary": primary, "w": width, "h": height}
+
+
+def main():
+    side = sys.argv[1] if len(sys.argv) > 1 else ""
+    if side not in ("left", "right", "above", "below"):
+        sys.exit(__doc__)
+
+    serial, monitors, logicals, state = call("GetCurrentState").unpack()
+    laptop = [m for m in monitors if m[2].get("is-builtin")]
+    external = [m for m in monitors if not m[2].get("is-builtin")]
+    if not external:
+        stop("No monitor is plugged in.")
+    if not laptop or len(external) > 1:
+        stop("This only works with the laptop plus one monitor.")
+
+    lap, ext = screen(laptop[0], logicals), screen(external[0], logicals)
+    if state.get("layout-mode", 1) == 1:  # positions are counted in scaled pixels
+        for s in (lap, ext):
+            s["w"], s["h"] = round(s["w"] / s["scale"]), round(s["h"] / s["scale"])
+    if lap["primary"] == ext["primary"]:  # mirrored, or neither
+        lap["primary"], ext["primary"] = True, False
+
+    middle, bottom = (ext["w"] - lap["w"]) // 2, ext["h"] - lap["h"]
+    x, y = {"left": (-lap["w"], bottom), "right": (ext["w"], bottom),
+            "above": (middle, -lap["h"]), "below": (middle, ext["h"])}[side]
+    left, top = min(x, 0), min(y, 0)  # GNOME wants the top-left corner at 0,0
+
+    layout = [(px - left, py - top, s["scale"], s["transform"], s["primary"], [s["id"]])
+              for s, px, py in ((ext, 0, 0), (lap, x, y))]
+    method = VERIFY if "--check" in sys.argv else TEMPORARY
+    try:
+        call("ApplyMonitorsConfig", GLib.Variant(
+            "(uua(iiduba(ssa{sv}))a{sv})", (serial, method, layout, {})))
+    except GLib.Error as error:
+        stop(f"GNOME refused the layout: {error.message}")
+
+
+main()
