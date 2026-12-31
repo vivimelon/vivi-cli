@@ -30,9 +30,8 @@ LOOKS = {
     'done': (0x2A3B26, 0x1D2A1B, '86A36B', 'A3B094'),  # dark moss
     'error': (None, None, RED, None),
     'working': (None, None, GOLD, None),
-    'background': (None, None, GOLD, None),  # replied, but a command it started still runs: steady, no pulse
 }
-URGENCY = {'blocked': 4, 'error': 3, 'done': 2, 'working': 1, 'background': 0.5}
+URGENCY = {'blocked': 4, 'error': 3, 'done': 2, 'working': 1}
 
 TOPICS = [
     (0xf02cb, 'headphone skullcandy earbud airpod speaker'),
@@ -156,13 +155,20 @@ def state_of(window):
         return ''
     r = window.program_status.most_urgent()
     state = r.state.name if r is not None and r.state.name in URGENCY else ''
-    if state == 'working':
-        # Claude keeps saying "working" after its reply while something it started is still running
-        # ("1 shell still running", "1 shell, 1 monitor still running")
+    if state == 'working' and r.app == 'claude-code':
         main = window.program_status.records.get('')
-        if main is not None and re.fullmatch(r'\d+ [\w ]+(, \d+ [\w ]+)* still running', main.msg or ''):
-            return 'background'
+        if main is None or main.state.name != 'working':
+            return ''  # only something it left running is still "working"; the chat itself is finished
+        if has_replied(window):
+            return '' if getattr(window, 'claude_reply_seen', False) else 'done'
     return state
+
+
+def has_replied(window):
+    """Claude stays "working" after a reply that left something running, but says so in the message:
+    "1 shell still running", "1 shell, 1 monitor still running"."""
+    main = window.program_status.records.get('')
+    return main is not None and bool(re.fullmatch(r'\d+ [\w ]+(, \d+ [\w ]+)* still running', main.msg or ''))
 
 
 def is_agent(window):
@@ -239,8 +245,6 @@ def draw_title(data):  # called by kitty for {custom} in tab_title_template
         badge = f'{getattr(fmt.fg, "_" + look[2]) if look else ""}{badge}{text} '
     if state == 'working':
         icon = f'{getattr(fmt.fg, "_" + glow())}{icon}{text}'
-    elif state == 'background':
-        icon = f'{getattr(fmt.fg, "_" + GOLD)}{icon}{text}'
     return f'{text}{icon}  {title}{" " if title else ""}{badge}{end}'
 
 
@@ -259,8 +263,6 @@ def draw_window_title(data):  # pane title bars, via window_title_bar.py
         badge = colour(look[2]) + badge + '\x1b[39m'
     if state == 'working':
         icon = colour(glow()) + icon + '\x1b[39m'
-    elif state == 'background':
-        icon = colour(GOLD) + icon + '\x1b[39m'
     return f' {icon}  {title} {badge}{gap}' + (CLOSE if SETTINGS['close_button'] else '')
 
 
@@ -481,6 +483,7 @@ def _():
         for w in tab:
             if getattr(w, 'is_visible_in_layout', True):
                 w.program_status_seen_by_user()
+                w.claude_reply_seen = True
 
     def make_status(original):
         def program_status_changed(self):
@@ -488,8 +491,11 @@ def _():
             tab = self.tabref()
             if tab is None:
                 return
+            if not has_replied(self):
+                self.claude_reply_seen = False
             if state_of(self) in ('done', 'error') and any(w.is_focused for w in tab):
                 seen(tab)  # finished while you were looking at it
+                tab.mark_tab_bar_dirty()
                 return
             if len(tab) > 1:
                 tab.update_window_title_bars()
