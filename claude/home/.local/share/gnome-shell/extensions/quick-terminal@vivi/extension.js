@@ -1,6 +1,6 @@
 // Top-bar button + slide animation for kitty's built-in quick access terminal.
 // Also puts a split-off kitty window beside the one it came from (kitty's tab_bar.py asks).
-// Also keeps the pictures you copy, for the picture tray in Claude's prompt box.
+// Also keeps the pictures and text you copy, for the picture tray in Claude's prompt box.
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -16,7 +16,10 @@ const KITTEN = ['env', 'KITTY_DISABLE_WAYLAND=1', `${GLib.get_home_dir()}/.local
 const SLIDE_MS = 220;
 const COPIED = `${GLib.get_home_dir()}/.cache/picture-tray/copied`;
 const IMAGE_TYPES = {'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp'};
-const KEEP_COPIED = 40;
+const TEXT_TYPES = ['text/plain;charset=utf-8', 'text/plain', 'UTF8_STRING'];
+const KEEP_COPIED = 40; // of each: pictures and texts
+const KEEP_TEXT_DAYS = 7;
+const MAX_TEXT = 200000; // bytes
 const IFACE = `<node><interface name="local.vivi.QuickTerminal">
   <method name="Toggle"/>
   <method name="SplitNext"><arg type="b" direction="in"/></method>
@@ -50,9 +53,9 @@ export default class QuickTerminal extends Extension {
         });
 
         this._selection = global.display.get_selection();
-        this._ownerId = this._selection.connect('owner-changed', (_s, type) => {
+        this._ownerId = this._selection.connect('owner-changed', (_s, type, source) => {
             if (type === Meta.SelectionType.SELECTION_CLIPBOARD)
-                this._keepPicture();
+                this._keepCopied(source);
         });
 
         this._pairs = new Map(); // window -> [its other half, signal id]
@@ -83,25 +86,31 @@ export default class QuickTerminal extends Extension {
         this._button = null;
     }
 
-    // Only pictures are ever read or saved, never copied text.
-    _keepPicture() {
+    // Left out: anything a password manager marks as secret, and the fix-it key's own copying.
+    _keepCopied(source) {
         const clipboard = St.Clipboard.get_default();
-        const mime = Object.keys(IMAGE_TYPES).find(m =>
-            clipboard.get_mimetypes(St.ClipboardType.CLIPBOARD).includes(m));
-        if (!mime)
+        const types = clipboard.get_mimetypes(St.ClipboardType.CLIPBOARD);
+        if (types.includes('x-kde-passwordManagerHint'))
+            return;
+        const mime = TEXT_TYPES.find(m => types.includes(m)) ?? Object.keys(IMAGE_TYPES).find(m => types.includes(m));
+        const isText = TEXT_TYPES.includes(mime);
+        if (!mime || isText && (source instanceof Meta.SelectionSourceMemory ||
+            Main.extensionManager.lookup('fix-it@vivi')?.stateObj?._busy))
             return;
         clipboard.get_content(St.ClipboardType.CLIPBOARD, mime, (_c, bytes) => {
             if (!bytes?.get_size())
+                return;
+            if (isText && (bytes.get_size() > MAX_TEXT || !new TextDecoder().decode(bytes.toArray()).trim()))
                 return;
             const sum = GLib.compute_checksum_for_bytes(GLib.ChecksumType.SHA256, bytes).slice(0, 24);
             if (GLib.file_test(`${COPIED}/${sum}.dup`, GLib.FileTest.EXISTS))
                 return;
             GLib.mkdir_with_parents(COPIED, 0o700);
-            Gio.File.new_for_path(`${COPIED}/${sum}.${IMAGE_TYPES[mime]}`).replace_contents_bytes_async(
+            Gio.File.new_for_path(`${COPIED}/${sum}.${isText ? 'txt' : IMAGE_TYPES[mime]}`).replace_contents_bytes_async(
                 bytes, null, false, Gio.FileCreateFlags.PRIVATE, null, (file, res) => {
                     try {
                         file.replace_contents_finish(res);
-                        this._trimPictures();
+                        this._trimCopied();
                     } catch (e) {
                         console.warn(`Quick Terminal: ${e.message}`);
                     }
@@ -109,16 +118,22 @@ export default class QuickTerminal extends Extension {
         });
     }
 
-    _trimPictures() {
-        const files = [];
+    _trimCopied() {
+        const pictures = [], texts = [];
         const list = Gio.File.new_for_path(COPIED).enumerate_children(
             'standard::name,time::modified', Gio.FileQueryInfoFlags.NONE, null);
         for (let i = list.next_file(null); i; i = list.next_file(null)) {
             if (!i.get_name().endsWith('.dup'))
-                files.push([i.get_attribute_uint64('time::modified'), list.get_child(i)]);
+                (i.get_name().endsWith('.txt') ? texts : pictures).push([i.get_attribute_uint64('time::modified'), list.get_child(i)]);
         }
         list.close(null);
-        files.sort((a, b) => b[0] - a[0]).slice(KEEP_COPIED).forEach(([, f]) => f.delete(null));
+        const oldest = Date.now() / 1000 - KEEP_TEXT_DAYS * 86400;
+        for (const files of [pictures, texts]) {
+            files.sort((a, b) => b[0] - a[0]).forEach(([time, f], n) => {
+                if (n >= KEEP_COPIED || files === texts && time < oldest)
+                    f.delete(null);
+            });
+        }
     }
 
     _find() {

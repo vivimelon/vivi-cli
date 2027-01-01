@@ -1,6 +1,6 @@
 # Picture tray: slides up over the bottom of the window with your latest pictures
-# (screenshots, downloads, copied images). Click one or more, press Add, and they
-# are pasted into the window underneath. Hovering a picture shows a magnifier; that
+# (screenshots, downloads, copied images) and copied text. Click one or more, press Add,
+# and they are pasted into the window underneath. Hovering a picture shows a magnifier; that
 # opens it large. Nothing covers the chat unless the magnifier is clicked.
 # Opened by the picture icon in Claude's
 # prompt box (see tab_bar.py).
@@ -29,7 +29,8 @@ SOURCES = [  # folder, icon
     (COPIED, '\U000f018f'),
 ]
 TYPES = ('.png', '.jpg', '.jpeg', '.webp', '.gif')
-MAX_ITEMS, KEEP_COPIED = 60, 40
+TEXT_ICON = '\U000f014d'  # copied text, kept as .txt files in COPIED
+MAX_ITEMS, KEEP_COPIED, KEEP_DAYS = 100, 40, 7  # 40 pictures, 40 texts; texts go after a week
 MAX_SCALE = 4  # screen pixels per picture pixel
 
 
@@ -50,6 +51,7 @@ LENS_REACH = 4, 2  # clickable area in the picture's corner, roomier than the ic
 
 
 TILE = [480, 320]  # pixels, set to fit the window by Tray.measure
+CELL = [10, 20]
 
 
 class Pic:
@@ -57,6 +59,7 @@ class Pic:
         self.path, self.icon, self.time = path, icon, t
         self.lock = threading.Lock()
         self.id, self.thumb, self.size, self.right = 0, None, (1, 1), 0
+        self.is_text = path.endswith('.txt')
 
 
 def png_size(path):
@@ -72,6 +75,13 @@ def pixels(path):
     return subprocess.run(['magick', 'identify', '-format', '%#', path], capture_output=True, text=True).stdout
 
 
+def remove(path):
+    try:
+        os.unlink(path)
+    except FileNotFoundError:
+        pass  # another open tray, or the desktop add-on, was faster
+
+
 def drop_copies_of_screenshots(pics):
     """GNOME also copies each screenshot to the clipboard; don't show it twice."""
     shots = [p for p in pics if p.path.startswith(SOURCES[0][0])][:8]
@@ -85,13 +95,13 @@ def drop_copies_of_screenshots(pics):
     keep = []
     for p in pics:
         name = os.path.basename(p.path)
-        if p.path.startswith(COPIED) and name not in seen:
+        if p.path.startswith(COPIED) and not p.is_text and name not in seen:
             size = png_size(p.path)
             same = [s for s in shots if size and sizes[s.path] == size]
             mine = pixels(p.path) if same else ''
             if mine and any(pixels(s.path) == mine for s in same):
                 open(p.path.rsplit('.', 1)[0] + '.dup', 'w').close()  # remembered, so it isn't saved again
-                os.unlink(p.path)
+                remove(p.path)
                 continue
             seen.add(name)
         keep.append(p)
@@ -105,15 +115,19 @@ def find_pictures():
     for folder, icon in SOURCES:
         try:
             for e in os.scandir(folder):
-                if e.name.lower().endswith(TYPES) and e.is_file():
+                text = folder == COPIED and e.name.endswith('.txt')
+                if (text or e.name.lower().endswith(TYPES)) and e.is_file():
                     s = e.stat()
                     # a download can carry the website's date, so use when it arrived
-                    pics.append(Pic(e.path, icon, s.st_ctime if folder.endswith('Downloads') else s.st_mtime))
+                    pics.append(Pic(e.path, TEXT_ICON if text else icon, s.st_ctime if folder.endswith('Downloads') else s.st_mtime))
         except OSError:
             pass
     pics.sort(key=lambda p: p.time, reverse=True)
-    for p in [p for p in pics if p.path.startswith(COPIED)][KEEP_COPIED:]:
-        os.unlink(p.path)
+    copied = [p for p in pics if p.path.startswith(COPIED)]
+    texts = [p for p in copied if p.is_text]
+    old = [p for p in texts if time.time() - p.time > KEEP_DAYS * 86400]
+    for p in {*[p for p in copied if not p.is_text][KEEP_COPIED:], *texts[KEEP_COPIED:], *old}:
+        remove(p.path)
         pics.remove(p)
     return drop_copies_of_screenshots(pics[:MAX_ITEMS])
 
@@ -121,7 +135,26 @@ def find_pictures():
 def make_thumb(p):
     with p.lock:  # it may be wanted now while already being made ahead of time
         if not p.thumb:
-            _make_thumb(p)
+            try:
+                _make_thumb(p)
+            except (OSError, subprocess.SubprocessError):
+                pass  # the file just went away: its tile stays empty
+
+
+def read_text(path):
+    with open(path, encoding='utf-8', errors='replace') as f:
+        return ''.join(c for c in f.read() if c in '\n\t' or c >= ' ' and not '\x7f' <= c <= '\x9f')
+
+
+def draw_text(path, out, width, line_height, lines, *how):
+    """The start of a copied text, as a picture."""
+    text = '\n'.join(read_text(path).strip('\n').expandtabs(4)[:lines * 120].split('\n')[:lines])
+    pad, tmp = line_height // 2, f'{out}.{os.getpid()}.tmp'
+    subprocess.run(['magick', '-background', '#2A222E', '-fill', '#D9CFC1', '-size', f'{width - 2 * pad}x',
+                    '-define', 'pango:markup=false', '-define', 'pango:wrap=word-char', '-pointsize', str(line_height / 1.85),
+                    'pango:@-', '-bordercolor', '#2A222E', '-border', str(pad), *how, '-strip', f'png:{tmp}'],
+                   input=text.encode(), stderr=subprocess.DEVNULL, timeout=20)
+    os.replace(tmp, out)
 
 
 def _make_thumb(p):
@@ -130,7 +163,9 @@ def _make_thumb(p):
     w, h = TILE
     key = sha1(f'{p.path}{os.path.getmtime(p.path)}'.encode()).hexdigest()
     out = f'{THUMBS}/{key}-{w}x{h}.png'
-    if not os.path.exists(out):
+    if p.is_text and not os.path.exists(out):
+        draw_text(p.path, out, w, round(CELL[1] * 1.7), 20, '-gravity', 'NorthWest', '-extent', f'{w}x{h}')
+    elif not os.path.exists(out):
         tmp = f'{out}.{os.getpid()}.tmp'
 
         def magick(source, *how):
@@ -154,7 +189,10 @@ def full_png(p):
     if size:
         return p.path, size
     out = f'{p.thumb[:-4]}-full.png'
-    if not os.path.exists(out):
+    if p.is_text:
+        if not os.path.exists(out):
+            draw_text(p.path, out, 100 * CELL[0], CELL[1], 150)
+    elif not os.path.exists(out):
         tmp = f'{out}.{os.getpid()}.tmp'
         subprocess.run(['magick', p.path + '[0]', '-auto-orient', '-resize', '3840x3840>', f'png:{tmp}'],
                        stderr=subprocess.DEVNULL, timeout=20)
@@ -189,6 +227,7 @@ class Tray:
         self.measure()
 
     def measure(self):
+        CELL[:] = self.cell
         # whole pictures plus about half of the next one, to show there is more
         self.per = max(1, round((self.w - 2) / 24 - 0.4))
         self.tw = max(12, int((self.w - 2) / (self.per + 0.4)))
@@ -218,7 +257,7 @@ class Tray:
         if n == 0:
             return LINE + '▔' * w
         if n == 1:
-            left = '  Pictures'
+            left = '  Pictures and copied text'
             last = min(len(self.pics), self.first + self.per)
             count = f'  {self.first + 1}–{last} of {len(self.pics)}'
             hint = f'{count}   click to pick' if self.pics else '  none yet'
@@ -369,7 +408,7 @@ class Tray:
         except Exception:
             return
         cw, ch = self.cell
-        fit = min(self.w * cw / size[0], (self.h - 1) * ch / size[1], 2)
+        fit = min(self.w * cw / size[0], (self.h - 1) * ch / size[1], 1 if self.pics[i].is_text else 2)
         self.big = {'i': i, 'id': self.next_id, 'size': size, 'fit': fit, 'scale': max(fit, 1), 'mouse': (x, y)}
         self.next_id += 1
         for n in self.placed:
@@ -593,5 +632,11 @@ def handle_result(args, answer, target_window_id, boss):
     window = boss.window_id_map.get(target_window_id)
     if answer and window is not None:
         # one paste per picture; Claude turns each path into an [Image]
-        for path in answer:
+        for n, path in enumerate(answer):
+            if path.endswith('.txt'):
+                try:
+                    window.paste_text(read_text(path) + ('\n' if n + 1 < len(answer) else ''))
+                except OSError:
+                    pass
+                continue
             window.paste_text(re.sub(r'([^\w@%+=:,./-])', r'\\\1', path))

@@ -572,21 +572,29 @@ def open_picture_tray(window):
     import os
     import tempfile
     from hashlib import sha256
+    from time import monotonic
     from kitty.fast_data_types import cell_size_for_window, get_boss
+    from kitty.window import Window
     boss = get_boss()
-    try:  # keep the picture that is on the clipboard right now
+    now = monotonic()
+    if now - getattr(Window, 'picture_tray_opened', -9) < 1:
+        return  # a double click: one tray is enough
+    Window.picture_tray_opened = now
+    try:  # keep the text or picture that is on the clipboard right now
         mimes = boss.clipboard.get_available_mime_types_for_paste()
-        mime = next((m for m in ('image/png', 'image/jpeg', 'image/webp') if m in mimes), None)
-        if mime:
+        types = {'text/plain': '.txt', 'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp'}
+        mime = next((m for m in types if m in mimes), None)
+        if mime and 'x-kde-passwordManagerHint' not in mimes:  # never a password
             chunks = []
             boss.clipboard.get_mime(mime, chunks.append)
             data = b''.join(chunks)
             folder = os.path.expanduser('~/.cache/picture-tray/copied')
             os.makedirs(folder, mode=0o700, exist_ok=True)
             name = f'{folder}/{sha256(data).hexdigest()[:24]}'
-            ext = {'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp'}[mime]
-            if data and not os.path.exists(name + ext) and not os.path.exists(name + '.dup'):
-                with open(name + ext, 'wb') as f:
+            ext = types[mime]
+            fits = ext != '.txt' or (data.strip() and len(data) <= 200000)
+            if data and fits and not os.path.exists(name + ext) and not os.path.exists(name + '.dup'):
+                with open(os.open(name + ext, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'wb') as f:
                     f.write(data)
     except Exception as e:
         print('picture tray clipboard:', e)
