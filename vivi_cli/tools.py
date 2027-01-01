@@ -21,6 +21,9 @@ WANTED = {  # only when that setting is on
         'bat': ('nicer cat', {'dnf': 'bat', 'apt-get': 'bat', 'pacman': 'bat'}),
         'fzf': ('fuzzy search', {'dnf': 'fzf', 'apt-get': 'fzf', 'pacman': 'fzf'})},
     ('terminal', 'picture_tray'): {'magick': ('the picture tray', {'dnf': 'ImageMagick', 'apt-get': 'imagemagick', 'pacman': 'imagemagick'})},
+    ('claude', 'file_cards'): {
+        'ffplay': ('playing sounds from replies', {'dnf': 'ffmpeg-free', 'apt-get': 'ffmpeg', 'pacman': 'ffmpeg'}),
+        'magick': ('pictures in replies', {'dnf': 'ImageMagick', 'apt-get': 'imagemagick', 'pacman': 'imagemagick'})},
     ('desktop', 'system_info'): {
         'btop': ('system monitor', {'dnf': 'btop', 'apt-get': 'btop', 'pacman': 'btop'}),
         'fastfetch': ('system info', {'dnf': 'fastfetch', 'apt-get': 'fastfetch', 'pacman': 'fastfetch'})},

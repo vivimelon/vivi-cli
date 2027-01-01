@@ -161,6 +161,9 @@ def build(cfg, home=None):
             put('.claude/scripts/chat-card.py')
         if cl['prompt_list']:
             mods.append('prompt-list')
+        if cl['file_cards']:
+            mods.append('file-cards')
+            put('.claude/scripts/file-card.py')
         if cl['desktop_app_look']:
             if th.dark:
                 mods.append('gothic-look')
@@ -170,7 +173,7 @@ def build(cfg, home=None):
         if not cl['ask_to_trust_folders']:
             put('.local/bin/trust-folders')
             p.trust = True
-    order = ('red-prompts', 'gothic-look', 'picture-button', 'chat-cards', 'prompt-list')
+    order = ('red-prompts', 'gothic-look', 'picture-button', 'chat-cards', 'prompt-list', 'file-cards')
     mods = sorted(mods, key=order.index)
     for mod in mods:
         put(f'.claude/my-mods/{mod}')

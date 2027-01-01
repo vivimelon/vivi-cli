@@ -226,6 +226,7 @@ class Wizard:
                 R('claude', 'coloured_messages', 'Your messages in colour', 'Easy to spot when you scroll back'),
                 R('claude', 'chat_cards', 'Reply cards', 'Answer a finished chat from a small card'),
                 R('claude', 'prompt_list', 'Jump to earlier questions', 'Ctrl+Up, or Alt+Up for a list'),
+                R('claude', 'file_cards', 'Files in replies', 'Play sounds, see pictures, one-click links'),
                 R('terminal', 'picture_tray', 'Picture tray', 'Recent screenshots, one click away'),
                 R('claude', 'latest_command', '/latest command', 'Attaches your newest screenshot or download'),
                 R('claude', 'desktop_app_look', 'Claude desktop app too', 'The theme there, with a rose backdrop'),

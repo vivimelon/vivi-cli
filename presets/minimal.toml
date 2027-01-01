@@ -6,6 +6,7 @@ picture_tray = false
 [claude]
 chat_cards = false
 prompt_list = false
+file_cards = false
 latest_command = false
 [sounds]
 claude = "none"

@@ -1,0 +1,1 @@
+{ "name": "file-cards", "version": "0.1.0", "description": "Files named in a reply open with one click; sounds get a player, pictures show in the chat", "types": "./types/index.d.ts" }
