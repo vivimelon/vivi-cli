@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+"""vivi: the one command for this setup. Run "vivi help"."""
+import sys
+from pathlib import Path
+
+if sys.version_info < (3, 11):
+    sys.exit('vivi needs Python 3.11 or newer. You have ' + sys.version.split()[0])
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+from vivi_cli.cli import main  # noqa: E402
+
+main()

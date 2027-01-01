@@ -1,0 +1,20 @@
+# Every feature that works straight away on a GNOME desktop.
+# Use it with:  vivi setup --preset everything
+[agents]
+codex = true
+[terminal]
+default_terminal = true
+[claude]
+desktop_app_look = true
+[desktop]
+colours = true
+folder_icons = true
+cursor = true
+alert_sounds = true
+tiling = true
+blur = true
+firefox = true
+system_info = true
+screens = true
+[typing]
+fix_it_key = true

@@ -1,0 +1,21 @@
+name    = "Nord"
+about   = "Cold, calm blues"
+mode    = "dark"   # dark or light
+folders = "nordic" # folder icon colour (a Papirus colour name)
+
+# Backgrounds and text, from furthest back to brightest
+bg      = "#2E3440"
+surface = "#3B4252"
+border  = "#434C5E"
+muted   = "#9AA5BA"
+text    = "#D8DEE9"
+bright  = "#ECEFF4"
+
+# Colours. accent = the main colour: buttons, active tab, your messages
+accent  = "#88C0D0"
+red     = "#BF616A" # errors, "needs you"
+green   = "#A3BE8C" # finished, added lines
+yellow  = "#EBCB8B" # working, warnings
+blue    = "#81A1C1"
+magenta = "#B48EAD" # Codex's main colour
+cyan    = "#8FBCBB"

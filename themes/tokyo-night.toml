@@ -1,0 +1,21 @@
+name    = "Tokyo Night"
+about   = "City lights, blue on navy"
+mode    = "dark"   # dark or light
+folders = "blue" # folder icon colour (a Papirus colour name)
+
+# Backgrounds and text, from furthest back to brightest
+bg      = "#1A1B26"
+surface = "#24283B"
+border  = "#2F354D"
+muted   = "#7A83AD"
+text    = "#C0CAF5"
+bright  = "#DCE3FF"
+
+# Colours. accent = the main colour: buttons, active tab, your messages
+accent  = "#7AA2F7"
+red     = "#F7768E" # errors, "needs you"
+green   = "#9ECE6A" # finished, added lines
+yellow  = "#E0AF68" # working, warnings
+blue    = "#7AA2F7"
+magenta = "#BB9AF7" # Codex's main colour
+cyan    = "#7DCFFF"

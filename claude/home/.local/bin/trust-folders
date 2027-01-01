@@ -1,19 +1,25 @@
 #!/usr/bin/env bash
-# Stops Claude Code asking "Trust this folder?". The `claude` function in ~/.bashrc runs this before Claude opens.
+# Stops Claude Code asking "Trust this folder?". The `claude` function in ~/.config/vivi-cli/shell.sh runs this before Claude opens.
 # Trusting "/" covers the home folder (Claude never saves a Yes there) and every ordinary folder.
 # Git projects don't inherit that, so the one you are standing in is marked as well.
 # The catch: a downloaded project with its own Claude settings can run code as soon as you open Claude in it.
-# To be asked again: delete the `claude` function from ~/.bashrc and the "/" entry under "projects" in ~/.claude.json.
+# To be asked again: set ask_to_trust_folders = true in ~/.config/vivi-cli/config.toml, then: vivi apply
+# (that runs "trust-folders --undo"; git projects you already opened stay trusted)
 set -euo pipefail
 F="${CLAUDE_CONFIG_DIR:-$HOME}/.claude.json"
 repo=$(git rev-parse --show-toplevel 2>/dev/null) || repo=/
+change='.projects["/", $r].hasTrustDialogAccepted = true'
+if [ "${1:-}" = --undo ]; then
+  [ -s "$F" ] || exit 0
+  change='del(.projects["/"])'
+fi
 [ -s "$F" ] || (umask 077; echo '{}' > "$F")
-jq -e --arg r "$repo" '[.projects["/", $r].hasTrustDialogAccepted] | all(. == true)' "$F" >/dev/null && exit 0
+[ "${1:-}" = --undo ] || ! jq -e --arg r "$repo" '[.projects["/", $r].hasTrustDialogAccepted] | all(. == true)' "$F" >/dev/null || exit 0
 
 # Open Claude chats save to this file too: take the same lock they use, and swap the file in one step.
 for _ in $(seq 20); do mkdir "$F.lock" 2>/dev/null && locked=1 && break; sleep 0.1; done
 [ "${locked:-}" ] || { echo "trust-folders: $F is busy, try again" >&2; exit 1; }
 tmp=""; trap 'rm -f "$tmp"; rmdir "$F.lock"' EXIT
 tmp=$(mktemp "$F.XXXXXX")
-jq --arg r "$repo" '.projects["/", $r].hasTrustDialogAccepted = true' "$F" > "$tmp"
+jq --arg r "$repo" "$change" "$F" > "$tmp"
 chmod 600 "$tmp"; mv "$tmp" "$F"

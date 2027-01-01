@@ -1,0 +1,21 @@
+name    = "Dracula"
+about   = "Bright purple and pink"
+mode    = "dark"   # dark or light
+folders = "violet" # folder icon colour (a Papirus colour name)
+
+# Backgrounds and text, from furthest back to brightest
+bg      = "#282A36"
+surface = "#343746"
+border  = "#44475A"
+muted   = "#9AA5CE"
+text    = "#F8F8F2"
+bright  = "#FFFFFF"
+
+# Colours. accent = the main colour: buttons, active tab, your messages
+accent  = "#BD93F9"
+red     = "#FF5555" # errors, "needs you"
+green   = "#50FA7B" # finished, added lines
+yellow  = "#F1FA8C" # working, warnings
+blue    = "#8BE9FD"
+magenta = "#FF79C6" # Codex's main colour
+cyan    = "#8BE9FD"

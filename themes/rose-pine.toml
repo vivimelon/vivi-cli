@@ -1,0 +1,21 @@
+name    = "Rosé Pine"
+about   = "Muted rose and gold"
+mode    = "dark"   # dark or light
+folders = "pink" # folder icon colour (a Papirus colour name)
+
+# Backgrounds and text, from furthest back to brightest
+bg      = "#191724"
+surface = "#26233A"
+border  = "#35314D"
+muted   = "#908CAA"
+text    = "#E0DEF4"
+bright  = "#F2F0FF"
+
+# Colours. accent = the main colour: buttons, active tab, your messages
+accent  = "#EBBCBA"
+red     = "#EB6F92" # errors, "needs you"
+green   = "#8FB9A0" # finished, added lines
+yellow  = "#F6C177" # working, warnings
+blue    = "#9CCFD8"
+magenta = "#C4A7E7" # Codex's main colour
+cyan    = "#9CCFD8"

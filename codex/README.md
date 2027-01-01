@@ -4,9 +4,9 @@
 
 ## Install
 ```bash
-~/vivi-cli/codex/install.sh
+vivi set agents.codex true
 ```
-Copies `home/.codex/` into `~/.codex`, adds the `[tui]`/`[features]` settings if missing, installs the Gothic footer, and backs up anything it replaces. Never touches tokens in your `config.toml`. Restart Codex afterwards.
+Adds the theme, footer and alerts to `~/.codex` in your theme's colours, and leaves the rest of your `config.toml` alone. Restart Codex afterwards. See the [main README](../README.md).
 
 Needs from the Claude setup (or install yourself): kitty, JetBrainsMono Nerd Font, `jq`, `paplay`, `notify-send`.
 
@@ -36,7 +36,7 @@ Alerts are sent through kitty, so clicking one jumps to Codex's tab. Codex's bac
 
 ## Images and purple Codex styling
 - Claude keeps its crimson input, activity and model accents. Codex's custom footer and theme use purple.
-- Run `python3 ~/vivi-cli/codex/build-terminal.py` for the custom UI: purple typed/sent text and activity, plus thumbnails beneath messages with local image attachments.
+- Optional, and always purple whatever your theme: run `python3 ~/vivi-cli/codex/build-terminal.py` for the custom UI: purple typed/sent text and activity, plus thumbnails beneath messages with local image attachments.
 - AGENTS.md prohibits automatic sidebar previews. Inline thumbnails use the terminal renderer and bounded image cache; unavailable images retain a text label.
 - The theme/footer installer alone cannot change the input text or add thumbnails. Restart Codex after installing the custom build.
 - See [Codex appearance and previews](docs/CODEX-APPEARANCE.md) for exact support, installation and build steps.

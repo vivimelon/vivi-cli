@@ -1,0 +1,29 @@
+# The setup this project started from: Gothic, with everything switched on.
+# Use it with:  vivi setup --preset vivi
+[look]
+theme = "gothic"
+[agents]
+codex = true
+answers = "short"
+[terminal]
+font_size = 15
+default_terminal = true
+[claude]
+desktop_app_look = true
+voice = true
+plugins = ["session-report@claude-plugins-official", "receipts@claude-plugins-official", "remember@claude-plugins-official"]
+ask_to_trust_folders = false
+[desktop]
+colours = true
+folder_icons = true
+cursor = true
+alert_sounds = true
+tiling = true
+blur = true
+firefox = true
+system_info = true
+screens = true
+[typing]
+fix_it_key = true
+hide_espanso_flash = true
+weekly_typos = true

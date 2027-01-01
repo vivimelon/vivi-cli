@@ -1,0 +1,21 @@
+name    = "Gruvbox"
+about   = "Warm and retro, orange"
+mode    = "dark"   # dark or light
+folders = "orange" # folder icon colour (a Papirus colour name)
+
+# Backgrounds and text, from furthest back to brightest
+bg      = "#282828"
+surface = "#353230"
+border  = "#45403D"
+muted   = "#A89984"
+text    = "#EBDBB2"
+bright  = "#FBF1C7"
+
+# Colours. accent = the main colour: buttons, active tab, your messages
+accent  = "#FE8019"
+red     = "#FB4934" # errors, "needs you"
+green   = "#B8BB26" # finished, added lines
+yellow  = "#FABD2F" # working, warnings
+blue    = "#83A598"
+magenta = "#D3869B" # Codex's main colour
+cyan    = "#8EC07C"

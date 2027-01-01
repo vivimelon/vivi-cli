@@ -1,0 +1,21 @@
+name    = "Gothic"
+about   = "Crimson and bone on black"
+mode    = "dark"   # dark or light
+folders = "carmine" # folder icon colour (a Papirus colour name)
+
+# Backgrounds and text, from furthest back to brightest
+bg      = "#0E0B10"
+surface = "#1C1620"
+border  = "#2B2229"
+muted   = "#8A7E88"
+text    = "#D9CFC1"
+bright  = "#F2E8DA"
+
+# Colours. accent = the main colour: buttons, active tab, your messages
+accent  = "#E0475E"
+red     = "#E0475E" # errors, "needs you"
+green   = "#93B57F" # finished, added lines
+yellow  = "#D9B26A" # working, warnings
+blue    = "#9A96DA"
+magenta = "#C07FC8" # Codex's main colour
+cyan    = "#82B6B2"

@@ -1,7 +1,8 @@
 # Chrome-like tabs for kitty: topic icons, live agent status, close button; right-click + to split.
 # On/off switches live in tabs.conf next to this file. After a change: Ctrl+Shift+F5.
 #
-# To change icons, edit TOPICS: (icon code, words). First match wins; a word also
+# Your own icons: [tabs.icons] in ~/.config/vivi-cli/config.toml ("topic CODE words" lines in tabs.conf).
+# The built-in ones are TOPICS: (icon code, words). First match wins; a word also
 # matches longer words that start with it ("notif" matches "notifications").
 # Icon codes: nerdfonts.com/cheat-sheet, "md" set.
 #
@@ -20,10 +21,12 @@ CLOSE, SPLIT_RIGHT, SPLIT_DOWN = '\U000f0156', '\ueb56', '\ueb57'
 BELL, BELL_RINGING = '\U000f009a', '\U000f009e'
 CHECK, FAILED = '\U000f012c', '\U000f0026'
 TICK = 0.12  # seconds per frame of the glow
-GLOW = [(round(0x8A + 0x6B * t), round(0x6A + 0x66 * t), round(0x34 + 0x50 * t))  # dim gold to bright and back
+DIM_GOLD, BRIGHT_GOLD = (bytes.fromhex(c) for c in ('8A6A34', 'F5D084'))
+GLOW = [tuple(round(a + (b - a) * t) for a, b in zip(DIM_GOLD, BRIGHT_GOLD))  # dim gold to bright and back
         for t in ((1 - cos(2 * pi * i / 14)) / 2 for i in range(14))]
 
-GOLD, BONE, RED = 'D9B26A', 'F2E8DA', 'F2697D'
+GOLD, BONE = 'D9B26A', 'F2E8DA'
+RED = 'F2697D'
 # Whole-tab colours per state: (background when active, background otherwise, icon, text)
 LOOKS = {
     'blocked': (0xB01C36, 0x8F1529, BONE, BONE),
@@ -50,7 +53,7 @@ TOPICS = [
     (0xf0668, 'test tests testing qa'),
     (0xf14de, 'deploy release launch ship'),
     (0xf05b4, 'wordpress wp'),
-    (0xf0070, 'baton liquidity treasury bank payment collateral fx'),
+    (0xf0070, 'bank payment invoice budget finance'),
     (0xf00e6, 'marketing campaign messaging linkedin ads'),
     (0xf01ee, 'email mail inbox gmail'),
     (0xf00ed, 'calendar meeting schedule agenda'),
@@ -63,7 +66,7 @@ TOPICS = [
     (0xf0868, 'docker container kubernetes'),
     (0xf048b, 'server ssh hosting'),
     (0xf015f, 'cloud aws gcp azure'),
-    (0xf08c6, 'amazity app apps'),
+    (0xf08c6, 'app apps'),
     (0xf059f, 'web website browser chrome firefox page html'),
     (0xf075a, 'music song audio sound spotify'),
     (0xf0567, 'video youtube film'),
@@ -90,10 +93,14 @@ AGENTS = {'claude', 'codex', 'grok', 'hermes'}
 SHELLS = {'bash', 'zsh', 'fish', 'sh'}
 FOLDER, HOME, TERMINAL = 0xf024b, 0xf02dc, 0xf018d
 
-_rules = [(code, re.compile(r'\b(?:' + '|'.join(
+
+def rule(code, words):
     # short words must match exactly, so "pr" doesn't match "price"
-    re.escape(w) + (r'\b' if len(w) < 5 else '') for w in words.split()) + ')', re.I))
-    for code, words in TOPICS]
+    return code, re.compile(r'\b(?:' + '|'.join(
+        re.escape(w) + (r'\b' if len(w) < 5 else '') for w in words.split()) + ')', re.I)
+
+
+_rules = [rule(code, words) for code, words in TOPICS]
 
 
 @lru_cache(maxsize=512)
@@ -112,6 +119,9 @@ def read_settings():
         with open(os.path.join(config_dir, 'tabs.conf')) as f:
             for line in f:
                 key, _, value = line.partition('#')[0].strip().partition(' ')
+                if key == 'topic':
+                    code, _, words = value.strip().partition(' ')
+                    _rules.insert(0, rule(int(code, 16), words))
                 if key == 'title_length' and value.strip().isdigit():
                     TITLE_LENGTH = max(4, int(value))
                 if key in ans:

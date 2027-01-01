@@ -1,3 +1,5 @@
+> **Old notes, kept for history.** This is how the setup was first built by hand. Today `install.sh` and `vivi` do all of this: see the [main README](../../README.md).
+
 # Terminal handover: kitty + Gothic theme + Claude Code customisation
 
 **To the agent:** replicate this setup exactly on this Linux (GNOME, x86_64) machine. Everything installs into the user's home, **no sudo**. Write every file below byte-for-byte (replace `$HOME` with the real home path where a literal path is needed, e.g. in `settings.json`). Back up any existing file first (`cp f f.bak-$(date +%F)`). Don't touch anything not listed here.

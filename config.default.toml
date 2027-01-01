@@ -1,0 +1,102 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  vivi-cli settings: everything you can change, in one place.
+#
+#  Change a line, save, then run:   vivi apply
+#  Prefer to click through it?      vivi setup
+#  Went wrong?                      vivi undo
+#
+#  true = on, false = off. Text goes in "quotes".
+# ─────────────────────────────────────────────────────────────────────────────
+
+[look]
+theme = "gothic"            # see them all with: vivi themes
+accent = ""                 # your own main colour, like "#FF8800". "" = the theme's own
+
+# ── Which AI assistants to set up ────────────────────────────────────────────
+[agents]
+claude = true               # Claude Code
+codex = false               # OpenAI Codex
+grok = false                # Grok (status line only)
+answers = "default"         # how they talk to you: "default", "short", "teach", or a sentence of your own
+
+# ── The terminal window (kitty) ──────────────────────────────────────────────
+[terminal]
+enabled = true              # false = leave your terminal alone; the switches below then do nothing
+font = "JetBrainsMono Nerd Font Mono"   # needs a "Nerd Font", or the icons turn into boxes
+font_size = 13              # bigger number, bigger letters
+opacity = 1.0               # 1.0 = solid, 0.8 = see-through
+cursor = "beam"             # "beam", "block" or "underline"
+default_terminal = false    # other apps open kitty when they need a terminal
+dropdown = true             # a terminal that slides down from the top of the screen
+picture_tray = true         # button in Claude's prompt box: your recent screenshots, downloads and copies
+extra = ""                  # your own kitty.conf lines; put \n between them
+
+# ── Tabs at the top of the terminal ──────────────────────────────────────────
+[tabs]
+status = true               # colours for working / needs you / finished
+animation = true            # glow and blink; false = same colours, standing still
+topic_icons = true          # an icon for what each chat is about
+close_button = true         # an X on every tab
+split_buttons = true        # right-click the + to split the window
+title_length = 18           # longest tab name, in letters
+shortcut_hints = true       # keyboard hints next to Claude's status line
+
+# Your own tab icons: "icon code" = "words in the tab name". Codes: nerdfonts.com/cheat-sheet ("md" set)
+# Example:  "f0070" = "invoice bank payment"
+[tabs.icons]
+
+# ── The command line ─────────────────────────────────────────────────────────
+[shell]
+prompt = true               # coloured prompt with folder, git branch and time (starship)
+better_commands = true      # nicer ls and cat, fuzzy search with Ctrl+R (eza, bat, fzf)
+claude_shortcut = "cc"      # type this to open Claude. "" = none
+
+# ── Claude Code ──────────────────────────────────────────────────────────────
+[claude]
+status_line = true          # model, memory used and limits under the prompt box
+coloured_messages = true    # your own messages in the main colour
+chat_cards = true           # small card you can reply from when a chat finishes and you're elsewhere
+prompt_list = true          # jump back to anything you asked: Ctrl+Up, or Alt+Up for a list
+desktop_app_look = false    # the theme in the Claude desktop app too, with a rose backdrop
+latest_command = true       # /latest attaches your newest screenshot or download
+voice = false               # talk instead of typing (hold space)
+plugins = []                # plugins to switch on, like ["remember@claude-plugins-official"]
+ask_to_trust_folders = true # false = never ask "Trust this folder?". Handy, but a downloaded project
+                            # can then run its own code as soon as you open Claude in it
+
+# ── Sounds when a chat finishes or needs you ─────────────────────────────────
+# "bell", "organ", "jazz", "violin", "none", or a folder of yours with done.wav and waiting.wav in it
+[sounds]
+claude = "bell"
+codex = "violin"
+
+# ── The desktop (GNOME only; skipped anywhere else) ──────────────────────────
+[desktop]
+colours = false             # theme colours for the top bar, menus and apps
+folder_icons = false        # folder icons in the theme's colour (Papirus)
+cursor = false              # Bibata mouse pointer
+alert_sounds = false        # soft bell for system alerts
+tiling = false              # snap windows into layouts (Tiling Shell)
+blur = false                # blur behind the app overview (Blur my Shell)
+firefox = false             # theme colours for Firefox
+system_info = false         # theme for btop and fastfetch
+screens = false             # shortcuts to move and resize the laptop screen next to a monitor
+
+# ── Typing help (GNOME only) ─────────────────────────────────────────────────
+[typing]
+fix_it_key = false          # fixes typos in the box you're typing in. Uses a little of your Claude plan
+hide_espanso_flash = false  # hides the small window Espanso flashes when it starts
+weekly_typos = false        # learns your common typos every Sunday; needs Espanso (see claude/README.md)
+
+# ── Keyboard shortcuts (GNOME only). "" = no shortcut ────────────────────────
+[shortcuts]
+open_terminal = "Ctrl+Alt+T"
+dropdown_terminal = "Super+T"
+fix_typos = "Super+F"
+laptop_left = "Super+Ctrl+Left"
+laptop_right = "Super+Ctrl+Right"
+laptop_above = "Super+Ctrl+Up"
+laptop_below = "Super+Ctrl+Down"
+screen_bigger = "Super+Ctrl+="
+screen_smaller = "Super+Ctrl+-"
+screen_normal = "Super+Ctrl+0"

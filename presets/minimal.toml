@@ -1,0 +1,12 @@
+# Just the colours, tabs and status line. Nothing outside the terminal.
+# Use it with:  vivi setup --preset minimal
+[terminal]
+dropdown = false
+picture_tray = false
+[claude]
+chat_cards = false
+prompt_list = false
+latest_command = false
+[sounds]
+claude = "none"
+codex = "none"

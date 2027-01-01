@@ -12,7 +12,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 const WM_CLASS = 'kitty-quick-access';
 // Kitty's drop-down needs X11 on GNOME.
-const KITTEN = ['env', 'KITTY_DISABLE_WAYLAND=1', `${GLib.get_home_dir()}/.local/bin/kitten`, 'quick-access-terminal', '--detach'];
+const KITTEN = ['env', 'KITTY_DISABLE_WAYLAND=1', GLib.find_program_in_path('kitten') ?? `${GLib.get_home_dir()}/.local/bin/kitten`, 'quick-access-terminal', '--detach'];
 const SLIDE_MS = 220;
 const COPIED = `${GLib.get_home_dir()}/.cache/picture-tray/copied`;
 const IMAGE_TYPES = {'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp'};

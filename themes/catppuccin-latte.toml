@@ -1,0 +1,21 @@
+name    = "Catppuccin Latte"
+about   = "Soft pastels on white (light)"
+mode    = "light"   # dark or light
+folders = "violet" # folder icon colour (a Papirus colour name)
+
+# Backgrounds and text, from furthest back to brightest
+bg      = "#EFF1F5"
+surface = "#E3E6EC"
+border  = "#CCD0DA"
+muted   = "#6C6F85"
+text    = "#4C4F69"
+bright  = "#33354A"
+
+# Colours. accent = the main colour: buttons, active tab, your messages
+accent  = "#8839EF"
+red     = "#D20F39" # errors, "needs you"
+green   = "#2F8A1E" # finished, added lines
+yellow  = "#B26B00" # working, warnings
+blue    = "#1E66F5"
+magenta = "#B8429B" # Codex's main colour
+cyan    = "#147D82"
