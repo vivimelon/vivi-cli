@@ -1,63 +1,139 @@
-#!/usr/bin/env python3
-"""Fix-it key: select text, press Super+F, Claude fixes the typos in place.
-The selected text is sent to Claude (Anthropic). Nothing is kept on disk."""
-import fcntl, os, pathlib, subprocess, sys, time
+#!/usr/bin/python3
+"""Fix-it key (Super+F): Claude fixes the typos in the text box you're in, or in the selected text.
+`fixit` asks the background helper (`fixit --serve`, fixit.service), which keeps Claude warm.
+The text is sent to Claude (Anthropic). Nothing is kept on disk."""
+import json, os, pathlib, queue, socket, subprocess, sys, threading, time
 H = pathlib.Path.home()
 RUN = pathlib.Path(os.environ["XDG_RUNTIME_DIR"]) / "fixit"
 RUN.mkdir(mode=0o700, exist_ok=True)
-OUT, NOTE = RUN / "out", RUN / "note-id"
-MAX = 6000
+SOCK, OUT = RUN / "sock", RUN / "out"
+MAX, STALE = 6000, 3600
+DEBUG = os.environ.get("FIXIT_DEBUG")
 
-def say(msg, ms=4000):
-    if os.environ.get("FIXIT_DEBUG"): print("say:", msg, flush=True)
-    cmd = ["notify-send", "-p", "-e", "-a", "Fix it", "-t", str(ms)]
-    if NOTE.exists(): cmd += ["-r", NOTE.read_text().strip()]
+def log(*a):
+    if DEBUG: print(f"{time.time():.2f}", *a, flush=True)
+
+note_id = None
+def say(msg, ms=5000):
+    global note_id
+    log("say:", msg)
+    cmd = ["notify-send", "-p", "-e", "-a", "Fix it", "-t", str(ms)] + (["-r", note_id] if note_id else [])
     r = subprocess.run(cmd + ["Fix it", msg], capture_output=True, text=True)
-    if r.stdout.strip().isdigit(): NOTE.write_text(r.stdout)
+    if r.stdout.strip().isdigit(): note_id = r.stdout.strip()
 
-def selection():
-    try:
-        r = subprocess.run(["wl-paste", "-p", "-n", "-t", "text"], capture_output=True, timeout=3)
-        return r.stdout.decode("utf8", "replace") if r.returncode == 0 else ""
-    except subprocess.TimeoutExpired:
-        return ""
-
-def main():
-    lock = open(RUN / "lock", "w")
-    try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError: return
-    text = selection()
-    core = text.strip()
-    if not core: return say("Select some text first, then press Super+F.")
-    if len(core) > MAX: return say(f"That's too long ({len(core)} letters). Select up to {MAX}.")
-    say("Fixing…", 30000)
-    try:
-        r = subprocess.run([str(H / ".local/bin/claude"), "-p", "--model", "claude-haiku-5-5", "--tools", "",
-            "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence",
+class Warm:
+    """One Claude, started and waiting. Used for a single text, then replaced, so texts never mix."""
+    def __init__(self):
+        self.born = time.time()
+        self.p = subprocess.Popen([str(H / ".local/bin/claude"), "-p", "--model", "claude-haiku-5-5", "--effort", "low",
+            "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence",
+            "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
             "--system-prompt", (H / ".local/share/fixit/prompt.txt").read_text()],
-            input=f"<text>{core}</text>", capture_output=True, text=True, timeout=45, cwd=RUN)
-    except subprocess.TimeoutExpired:
-        return say("Claude took too long. Your text is unchanged.")
-    fixed = r.stdout.strip().removeprefix("<text>").removesuffix("</text>").strip()
-    if r.returncode or not fixed:
-        print(r.stdout, r.stderr, file=sys.stderr)
-        return say("Couldn't reach Claude. Your text is unchanged.")
-    if fixed == core: return say("Nothing to fix.")
-    start = text[:len(text) - len(text.lstrip())]
-    end = text[len(text.rstrip()):]
-    # Different selection now, or a suspicious answer: don't paste over anything
-    if selection() != text or not 0.6 < len(fixed) / len(core) < 1.6 + 10 / len(core):
-        subprocess.run(["wl-copy"], input=fixed.encode())
-        return say("Not pasted, to be safe. The fixed text is copied: press Ctrl+V.", 8000)
-    OUT.write_text(start + fixed + end)
-    time.sleep(0.4)   # reading the selection takes focus for a moment; let it return
-    p = subprocess.run(["/usr/local/bin/espanso", "match", "exec", "-t", ";;fixit-paste"], capture_output=True, text=True)
-    if p.returncode:
-        subprocess.run(["wl-copy"], input=fixed.encode())
-        return say("Couldn't paste. The fixed text is copied: press Ctrl+V.", 8000)
-    time.sleep(1.5)
-    OUT.unlink(missing_ok=True)
-    subprocess.run(["wl-copy", "-p", "--clear"])   # so a second press can't paste it twice
-    say("Fixed. Ctrl+Z to undo.", 2500)
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, cwd=RUN)
+    def ok(self): return self.p.poll() is None and time.time() - self.born < STALE
+    def close(self):
+        try: self.p.kill(); self.p.wait(5)
+        except Exception: pass
+    def ask(self, text, limit=30):
+        got = queue.Queue()
+        def read():
+            for line in self.p.stdout:
+                try: j = json.loads(line)
+                except ValueError: continue
+                if j.get("type") == "result": return got.put(None if j.get("is_error") else j.get("result"))
+            got.put(None)
+        try:
+            self.p.stdin.write(json.dumps({"type": "user", "message": {"role": "user", "content": f"<text>{text}</text>"}}) + "\n")
+            self.p.stdin.flush()
+            threading.Thread(target=read, daemon=True).start()
+            return got.get(timeout=limit)
+        except (OSError, queue.Empty): return None
+        finally: threading.Thread(target=self.close, daemon=True).start()
 
-main()
+spare = None
+def fix(core):
+    global spare
+    c, spare = spare, None
+    if not (c and c.ok()):
+        if c: c.close()
+        c = Warm()
+    r = c.ask(core) or Warm().ask(core)
+    spare = Warm()
+    return (r or "").strip().removeprefix("<text>").removesuffix("</text>").strip()
+
+class Desk:
+    """The GNOME add-on: one press, no selecting."""
+    def __init__(self):
+        from gi.repository import Gio, GLib
+        self.V, self.F = GLib.Variant, Gio.DBusCallFlags.NO_AUTO_START
+        self.bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+    def call(self, m, args=None):
+        return self.bus.call_sync("org.gnome.Shell", "/local/vivi/FixIt", "local.vivi.FixIt", m, args, None, self.F, 6000, None).unpack()
+    def grab(self): return self.call("Grab")
+    def put(self, text): return self.call("Put", self.V("(s)", (text,)))[0]
+    def cancel(self): self.call("Cancel")
+
+class Selected:
+    """Until the add-on is loaded: works on text you selected, pastes through Espanso."""
+    def read(self):
+        try:
+            r = subprocess.run(["wl-paste", "-p", "-n", "-t", "text"], capture_output=True, timeout=3)
+            return r.stdout.decode("utf8", "replace") if r.returncode == 0 else ""
+        except subprocess.TimeoutExpired: return ""
+    def grab(self):
+        self.text = self.read()
+        return ("", self.text) if self.text.strip() else ("Select some text first, then press Super+F.", "")
+    def put(self, text):
+        same = self.read() == self.text
+        if same:
+            OUT.write_text(text)
+            time.sleep(0.3)   # reading the selection takes focus for a moment
+            same = subprocess.run(["/usr/local/bin/espanso", "match", "exec", "-t", ";;fixit-paste"], capture_output=True).returncode == 0
+            time.sleep(1.5)
+            OUT.unlink(missing_ok=True)
+            subprocess.run(["wl-copy", "-p", "--clear"])   # so a second press can't paste it twice
+        if not same: subprocess.run(["wl-copy"], input=text.encode())
+        return same
+    def cancel(self): pass
+
+def once():
+    t = time.time()
+    try: desk = Desk(); problem, text = desk.grab()
+    except Exception as e: log("no add-on:", e); desk = Selected(); problem, text = desk.grab()
+    if problem: return say(problem)
+    core = text.strip()
+    log(f"grabbed {len(core)} letters with {type(desk).__name__} after {time.time()-t:.2f}s")
+    if len(core) > MAX: desk.cancel(); return say(f"That's too long ({len(core)} letters). Select a part of it, up to {MAX}.")
+    slow = threading.Timer(2, say, ["Fixing…", 3000]); slow.start()
+    fixed = fix(core); slow.cancel()
+    log(f"Claude answered after {time.time()-t:.2f}s")
+    if not fixed: desk.cancel(); return say("Couldn't reach Claude. Your text is unchanged.")
+    if fixed == core: desk.cancel(); return say("Nothing to fix.", 2000)
+    if not 0.6 < len(fixed) / len(core) < 1.6 + 10 / len(core):
+        desk.cancel(); return say("Claude's answer looked wrong, so your text is unchanged.")
+    lead, tail = text[:len(text) - len(text.lstrip())], text[len(text.rstrip()):]
+    if not desk.put(lead + fixed + tail): say("You moved to another window, so I didn't paste. The fixed text is copied: press Ctrl+V.", 8000)
+    log(f"done after {time.time()-t:.2f}s")
+
+def serve():
+    global spare
+    SOCK.unlink(missing_ok=True)
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM); s.bind(str(SOCK)); s.settimeout(300)
+    spare = Warm()
+    while True:
+        try: s.recv(16)
+        except TimeoutError:
+            if not spare.ok(): spare.close(); spare = Warm()
+            continue
+        try: once()
+        except Exception as e: print("failed:", repr(e), file=sys.stderr, flush=True); say("Something went wrong. Your text is unchanged.")
+        s.setblocking(False)      # ignore presses made meanwhile
+        try:
+            while s.recv(16): pass
+        except BlockingIOError: pass
+        s.settimeout(300)
+
+if "--serve" in sys.argv: serve()
+else:
+    try: socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM).sendto(b"fix", str(SOCK))
+    except OSError: once()        # helper not running: slower, still works

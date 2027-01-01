@@ -1,0 +1,7 @@
+{
+  "uuid": "fix-it@vivi",
+  "name": "Fix It",
+  "description": "Lets the fix-it key (Super+F) copy the text box you are in and paste the fixed text back.",
+  "shell-version": ["50"],
+  "version": 1
+}
