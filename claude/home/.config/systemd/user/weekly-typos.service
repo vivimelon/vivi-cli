@@ -1,0 +1,12 @@
+[Unit]
+Description=Weekly look at common typos, adds them to autocorrect
+# No internet yet, or Claude busy? Try again every 15 minutes, up to 5 times.
+StartLimitIntervalSec=3h
+StartLimitBurst=5
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/weekly-typos
+Restart=on-failure
+RestartSec=15min
+Nice=10

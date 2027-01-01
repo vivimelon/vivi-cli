@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly look at common typos
+
+[Timer]
+OnCalendar=Sun 11:00
+# Laptop off or asleep then? Run once it's back.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
