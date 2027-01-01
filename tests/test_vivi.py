@@ -319,7 +319,7 @@ class Greeting(Home):
         hello = [str(self.home / '.local/bin/vivi-cli')]
         said = subprocess.run(hello, env=self.env, capture_output=True, text=True).stdout
         self.assertIn('Gothic', said)
-        self.assertIn('####', said)
+        self.assertIn('%%=ooooo', said)
         self.assertIn('Change it', said)
         self.assertNotIn('\x1b', said)
         (self.home / 'cat.txt').write_text('  /\\_/\\\n ( o.o )\n')
@@ -327,7 +327,7 @@ class Greeting(Home):
         self.assertIn('( o.o )', subprocess.run(hello, env=self.env, capture_output=True, text=True).stdout)
         self.vivi('set', 'greeting.art', 'none')
         self.assertNotIn('( o.o )', self.vivi('hello'))
-        self.assertIn('no picture "capybarra"', self.vivi('set', 'greeting.art', 'capybarra', ok=False))
+        self.assertIn('no picture "watermelom"', self.vivi('set', 'greeting.art', 'watermelom', ok=False))
         config_file = self.home / '.config/vivi-cli/config.toml'
         config_file.write_text(config_file.read_text().replace('font_size = 15', 'font_size = 16'))
         self.assertIn('not used yet', self.vivi('hello'))

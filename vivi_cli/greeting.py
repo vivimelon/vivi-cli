@@ -1,6 +1,6 @@
 """What you see when you type "vivi-cli": a moving picture next to your settings.
 
-Pictures are plain text files in art/. How they work is explained at the top of art/capybara.txt.
+Pictures are plain text files in art/. How they work is explained at the top of art/watermelon.txt.
 """
 import getpass
 import os

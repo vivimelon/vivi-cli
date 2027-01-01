@@ -14,7 +14,7 @@ accent = ""                 # your own main colour, like "#FF8800". "" = the the
 
 # ── What you see when you type: vivi-cli ─────────────────────────────────────
 [greeting]
-art = "capybara"            # the picture: "capybara", "watermelon", "none", or your own .txt file
+art = "watermelon"          # the picture: "watermelon", "none", or your own .txt file
 seconds = 8                 # how long it moves. 0 = a still picture
 
 # ── Which AI assistants to set up ────────────────────────────────────────────

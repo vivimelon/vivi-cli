@@ -15,11 +15,11 @@ You need Linux and Python 3.11 or newer. The terminal part works on any desktop;
 ## Say hello
 Type `vivi-cli` to see your setup at a glance. It stops as soon as you start typing.
 
-![A capybara eating a watermelon next to a summary of the setup](docs/hello.gif)
+![A slice of watermelon next to a summary of the setup](docs/hello.gif)
 
-**Use your own picture:** pictures are plain text files. Copy [`art/capybara.txt`](art/capybara.txt) to `~/.config/vivi-cli/art/my-art.txt` (how it works is explained at the top), or use any drawing made of letters:
+**Use your own picture:** pictures are plain text files. Copy [`art/watermelon.txt`](art/watermelon.txt) to `~/.config/vivi-cli/art/my-art.txt` (how it works is explained at the top), or use any drawing made of letters:
 ```bash
-vivi set greeting.art my-art        # or: capybara, watermelon, none, ~/some-file.txt
+vivi set greeting.art my-art        # or: watermelon, none, ~/some-file.txt
 vivi set greeting.seconds 0         # a still picture
 ```
 

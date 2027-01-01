@@ -1,117 +1,254 @@
-# A slice of watermelon with seeds that wink. See capybara.txt for how these files work.
+# A slice of watermelon with a shine moving across it. This is the picture "vivi-cli" shows next to your settings.
+#
+# Make your own: copy this file to ~/.config/vivi-cli/art/my-art.txt, change it, then
+#     vivi set greeting.art my-art
+#
+# How it works
+#   - Draw with ordinary letters. Every letter gets the colour you give it here:
+#         colour <letter> = <ink>              or    colour <letter> = <ink> on <background>
+#     A colour is "#RRGGBB" or a name from your theme: accent, red, green, yellow, blue, magenta, cyan, text, muted.
+#     Letters without a colour get your main colour.
+#   - A line with --- starts the next picture of the animation. "--- 5" shows it 5 times as long.
+#   - Only want one still picture? A file with just the drawing and nothing else is fine too.
 about: A slice of watermelon
-speed: 6
-colour = = #2C7A3A on #3FA34D
-colour - = #B5DB95 on #DDF2C6
-colour * = #D93F58 on #F0566F
-colour , = #2A1014 on #F0566F
-colour . = #C9B8A8
+speed: 14
+
+colour o = #F4475F
+colour O = #FF9AA6
+colour = = #EAF6D8
+colour % = #8FD694
+colour 8 = #35A854
+colour Y = #35A854
+colour P = #35A854
+colour " = #35A854
+colour ' = #35A854
+colour ` = #35A854
 
 --- 6
-           **
-          ****
-         *,****
-        *****,**
-       **,*******
-      ********,***
-     ****,******,**
-    *******,********
-   **,********,***,**
-  --------------------
- ======================
+
+ 88%%=oooooooooooooooooooooooooooooo=%%88
+ Y8%%=ooo oooooo oooooooo oooooo ooo=%%8P
+ '88%==oooooooooooooo ooooooooooooo==%88`
+  Y8%%==ooo oooooooooooooooooo ooo==%%8P
+   Y8%%==oooooooooooooooooooooooo==%%8P
+    Y88%%==oooo oooooooooo oooo==%%88P
+     '888%%===ooooooo oooooo===%%888`
+       "Y88%%%==============%%%88P"
+         '"Y888%%%%%%%%%%%%888P"`
+             '""Y88888888P""`
 ---
-           **
-          ****
-         *,****
-        *****,**
-       **,*******
-      ************
-     ****,******,**
-    *******,********
-   **,********,***,**
-  --------------------
- ======================
---- 3
-           **
-          ****
-         *,****
-        *****,**
-       **,*******
-      ********,***
-     ****,******,**
-    *******,********
-   **,********,***,**
-  --------------------
- ======================
+
+ 88%%=Oooooooooooooooooooooooooooooo=%%88
+ Y8%%=ooo oooooo oooooooo oooooo ooo=%%8P
+ '88%==oooooooooooooo ooooooooooooo==%88`
+  Y8%%==ooo oooooooooooooooooo ooo==%%8P
+   Y8%%==oooooooooooooooooooooooo==%%8P
+    Y88%%==oooo oooooooooo oooo==%%88P
+     '888%%===ooooooo oooooo===%%888`
+       "Y88%%%==============%%%88P"
+         '"Y888%%%%%%%%%%%%888P"`
+             '""Y88888888P""`
 ---
-           **
-          ****
-         ******
-        *****,**
-       **,*******
-      ********,***
-     ****,******,**
-    *******,********
-   **,********,***,**
-  --------------------
- ======================
---- 3
-           **
-          ****
-         *,****
-        *****,**
-       **,*******
-      ********,***
-     ****,******,**
-    *******,********
-   **,********,***,**
-  --------------------
- ======================
+
+ 88%%=OOOooooooooooooooooooooooooooo=%%88
+ Y8%%=OOo oooooo oooooooo oooooo ooo=%%8P
+ '88%==oooooooooooooo ooooooooooooo==%88`
+  Y8%%==ooo oooooooooooooooooo ooo==%%8P
+   Y8%%==oooooooooooooooooooooooo==%%8P
+    Y88%%==oooo oooooooooo oooo==%%88P
+     '888%%===ooooooo oooooo===%%888`
+       "Y88%%%==============%%%88P"
+         '"Y888%%%%%%%%%%%%888P"`
+             '""Y88888888P""`
 ---
-           **
-          ****
-         *,****
-        *****,**
-       **,*******
-      ********,***
-     ****,******,**
-    *******,********
-   **,********,******
-  --------------------
- ======================
---- 3
-           **
-          ****
-         *,****
-        *****,**
-       **,*******
-      ********,***
-     ****,******,**
-    *******,********
-   **,********,***,**
-  --------------------
- ======================
+
+ 88%%=oOOOOooooooooooooooooooooooooo=%%88
+ Y8%%=OOO oooooo oooooooo oooooo ooo=%%8P
+ '88%==OOoooooooooooo ooooooooooooo==%88`
+  Y8%%==ooo oooooooooooooooooo ooo==%%8P
+   Y8%%==oooooooooooooooooooooooo==%%8P
+    Y88%%==oooo oooooooooo oooo==%%88P
+     '888%%===ooooooo oooooo===%%888`
+       "Y88%%%==============%%%88P"
+         '"Y888%%%%%%%%%%%%888P"`
+             '""Y88888888P""`
 ---
-           **
-          ****
-         *,****
-        *****,**
-       **,*******
-      ********,***
-     ***********,**
-    *******,********
-   **,********,***,**
-  --------------------
- ======================
---- 3
-           **
-          ****
-         *,****
-        *****,**
-       **,*******
-      ********,***
-     ****,******,**
-    *******,********
-   **,********,***,**
-  --------------------
- ======================
+
+ 88%%=oooOOOOooooooooooooooooooooooo=%%88
+ Y8%%=ooO OOoooo oooooooo oooooo ooo=%%8P
+ '88%==OOOOoooooooooo ooooooooooooo==%88`
+  Y8%%==OOo oooooooooooooooooo ooo==%%8P
+   Y8%%==oooooooooooooooooooooooo==%%8P
+    Y88%%==oooo oooooooooo oooo==%%88P
+     '888%%===ooooooo oooooo===%%888`
+       "Y88%%%==============%%%88P"
+         '"Y888%%%%%%%%%%%%888P"`
+             '""Y88888888P""`
+---
+
+ 88%%=oooooOOOOooooooooooooooooooooo=%%88
+ Y8%%=ooo OOOOoo oooooooo oooooo ooo=%%8P
+ '88%==ooOOOOoooooooo ooooooooooooo==%88`
+  Y8%%==OOO oooooooooooooooooo ooo==%%8P
+   Y8%%==OOoooooooooooooooooooooo==%%8P
+    Y88%%==oooo oooooooooo oooo==%%88P
+     '888%%===ooooooo oooooo===%%888`
+       "Y88%%%==============%%%88P"
+         '"Y888%%%%%%%%%%%%888P"`
+             '""Y88888888P""`
+---
+
+ 88%%=oooooooOOOOooooooooooooooooooo=%%88
+ Y8%%=ooo ooOOOO oooooooo oooooo ooo=%%8P
+ '88%==ooooOOOOoooooo ooooooooooooo==%88`
+  Y8%%==ooO OOoooooooooooooooo ooo==%%8P
+   Y8%%==OOOOoooooooooooooooooooo==%%8P
+    Y88%%==Oooo oooooooooo oooo==%%88P
+     '888%%===ooooooo oooooo===%%888`
+       "Y88%%%==============%%%88P"
+         '"Y888%%%%%%%%%%%%888P"`
+             '""Y88888888P""`
+---
+
+ 88%%=oooooooooOOOOooooooooooooooooo=%%88
+ Y8%%=ooo ooooOO Oooooooo oooooo ooo=%%8P
+ '88%==ooooooOOOOoooo ooooooooooooo==%88`
+  Y8%%==ooo OOOOoooooooooooooo ooo==%%8P
+   Y8%%==ooOOOOoooooooooooooooooo==%%8P
+    Y88%%==OOOo oooooooooo oooo==%%88P
+     '888%%===ooooooo oooooo===%%888`
+       "Y88%%%==============%%%88P"
+         '"Y888%%%%%%%%%%%%888P"`
+             '""Y88888888P""`
+---
+
+ 88%%=oooooooooooOOOOooooooooooooooo=%%88
+ Y8%%=ooo oooooo OOOooooo oooooo ooo=%%8P
+ '88%==ooooooooOOOOoo ooooooooooooo==%88`
+  Y8%%==ooo ooOOOOoooooooooooo ooo==%%8P
+   Y8%%==ooooOOOOoooooooooooooooo==%%8P
+    Y88%%==oOOO oooooooooo oooo==%%88P
+     '888%%===Ooooooo oooooo===%%888`
+       "Y88%%%==============%%%88P"
+         '"Y888%%%%%%%%%%%%888P"`
+             '""Y88888888P""`
+---
+
+ 88%%=oooooooooooooOOOOooooooooooooo=%%88
+ Y8%%=ooo oooooo oOOOOooo oooooo ooo=%%8P
+ '88%==ooooooooooOOOO ooooooooooooo==%88`
+  Y8%%==ooo ooooOOOOoooooooooo ooo==%%8P
+   Y8%%==ooooooOOOOoooooooooooooo==%%8P
+    Y88%%==oooO OOoooooooo oooo==%%88P
+     '888%%===OOOoooo oooooo===%%888`
+       "Y88%%%==============%%%88P"
+         '"Y888%%%%%%%%%%%%888P"`
+             '""Y88888888P""`
+---
+
+ 88%%=oooooooooooooooOOOOooooooooooo=%%88
+ Y8%%=ooo oooooo oooOOOOo oooooo ooo=%%8P
+ '88%==ooooooooooooOO Ooooooooooooo==%88`
+  Y8%%==ooo ooooooOOOOoooooooo ooo==%%8P
+   Y8%%==ooooooooOOOOoooooooooooo==%%8P
+    Y88%%==oooo OOOOoooooo oooo==%%88P
+     '888%%===oOOOOoo oooooo===%%888`
+       "Y88%%%==============%%%88P"
+         '"Y888%%%%%%%%%%%%888P"`
+             '""Y88888888P""`
+---
+
+ 88%%=oooooooooooooooooOOOOooooooooo=%%88
+ Y8%%=ooo oooooo oooooOOO oooooo ooo=%%8P
+ '88%==oooooooooooooo OOOoooooooooo==%88`
+  Y8%%==ooo ooooooooOOOOoooooo ooo==%%8P
+   Y8%%==ooooooooooOOOOoooooooooo==%%8P
+    Y88%%==oooo ooOOOOoooo oooo==%%88P
+     '888%%===oooOOOO oooooo===%%888`
+       "Y88%%%==============%%%88P"
+         '"Y888%%%%%%%%%%%%888P"`
+             '""Y88888888P""`
+---
+
+ 88%%=oooooooooooooooooooOOOOooooooo=%%88
+ Y8%%=ooo oooooo oooooooO OOoooo ooo=%%8P
+ '88%==oooooooooooooo oOOOOoooooooo==%88`
+  Y8%%==ooo ooooooooooOOOOoooo ooo==%%8P
+   Y8%%==ooooooooooooOOOOoooooooo==%%8P
+    Y88%%==oooo ooooOOOOoo oooo==%%88P
+     '888%%===oooooOO Oooooo===%%888`
+       "Y88%%%==============%%%88P"
+         '"Y888%%%%%%%%%%%%888P"`
+             '""Y88888888P""`
+---
+
+ 88%%=oooooooooooooooooooooOOOOooooo=%%88
+ Y8%%=ooo oooooo oooooooo OOOOoo ooo=%%8P
+ '88%==oooooooooooooo oooOOOOoooooo==%88`
+  Y8%%==ooo ooooooooooooOOOOoo ooo==%%8P
+   Y8%%==ooooooooooooooOOOOoooooo==%%8P
+    Y88%%==oooo ooooooOOOO oooo==%%88P
+     '888%%===ooooooo OOOooo===%%888`
+       "Y88%%%==============%%%88P"
+         '"Y888%%%%%%%%%%%%888P"`
+             '""Y88888888P""`
+---
+
+ 88%%=oooooooooooooooooooooooOOOOooo=%%88
+ Y8%%=ooo oooooo oooooooo ooOOOO ooo=%%8P
+ '88%==oooooooooooooo oooooOOOOoooo==%88`
+  Y8%%==ooo ooooooooooooooOOOO ooo==%%8P
+   Y8%%==ooooooooooooooooOOOOoooo==%%8P
+    Y88%%==oooo ooooooooOO Oooo==%%88P
+     '888%%===ooooooo oOOOOo===%%888`
+       "Y88%%%==============%%%88P"
+         '"Y888%%%%%%%%%%%%888P"`
+             '""Y88888888P""`
+---
+
+ 88%%=oooooooooooooooooooooooooOOOOo=%%88
+ Y8%%=ooo oooooo oooooooo ooooOO Ooo=%%8P
+ '88%==oooooooooooooo oooooooOOOOoo==%88`
+  Y8%%==ooo ooooooooooooooooOO Ooo==%%8P
+   Y8%%==ooooooooooooooooooOOOOoo==%%8P
+    Y88%%==oooo oooooooooo OOOo==%%88P
+     '888%%===ooooooo oooOOO===%%888`
+       "Y88%%%==============%%%88P"
+         '"Y888%%%%%%%%%%%%888P"`
+             '""Y88888888P""`
+---
+
+ 88%%=oooooooooooooooooooooooooooOOO=%%88
+ Y8%%=ooo oooooo oooooooo oooooo OOO=%%8P
+ '88%==oooooooooooooo oooooooooOOOO==%88`
+  Y8%%==ooo oooooooooooooooooo OOO==%%8P
+   Y8%%==ooooooooooooooooooooOOOO==%%8P
+    Y88%%==oooo oooooooooo oOOO==%%88P
+     '888%%===ooooooo oooooO===%%888`
+       "Y88%%%==============%%%88P"
+         '"Y888%%%%%%%%%%%%888P"`
+             '""Y88888888P""`
+---
+
+ 88%%=oooooooooooooooooooooooooooooO=%%88
+ Y8%%=ooo oooooo oooooooo oooooo oOO=%%8P
+ '88%==oooooooooooooo oooooooooooOO==%88`
+  Y8%%==ooo oooooooooooooooooo oOO==%%8P
+   Y8%%==ooooooooooooooooooooooOO==%%8P
+    Y88%%==oooo oooooooooo oooO==%%88P
+     '888%%===ooooooo oooooo===%%888`
+       "Y88%%%==============%%%88P"
+         '"Y888%%%%%%%%%%%%888P"`
+             '""Y88888888P""`
+--- 16
+
+ 88%%=oooooooooooooooooooooooooooooo=%%88
+ Y8%%=ooo oooooo oooooooo oooooo ooo=%%8P
+ '88%==oooooooooooooo ooooooooooooo==%88`
+  Y8%%==ooo oooooooooooooooooo ooo==%%8P
+   Y8%%==oooooooooooooooooooooooo==%%8P
+    Y88%%==oooo oooooooooo oooo==%%88P
+     '888%%===ooooooo oooooo===%%888`
+       "Y88%%%==============%%%88P"
+         '"Y888%%%%%%%%%%%%888P"`
+             '""Y88888888P""`
