@@ -108,6 +108,8 @@ if command -v eza >/dev/null; then
   alias lt='eza --tree --level=2 --icons=auto'
 fi
 command -v bat >/dev/null && alias cat='bat --paging=never --style=plain' && export BAT_THEME="Catppuccin Mocha"
+# cc opens Claude Code (typed by hand only; scripts still get the C compiler, /usr/bin/cc)
+alias cc='claude'
 command -v fzf >/dev/null && eval "$(fzf --bash)"
 command -v starship >/dev/null && eval "$(starship init bash)"
 # --- end terminal upgrades ---
