@@ -2,7 +2,8 @@ import type { EngineInterface, Register } from 'claude-code'
 import { clean, firstWords, goDown, goUp, matches, parse, READ } from './find'
 import type { Prompt, Shown } from './find'
 
-// Ctrl+Up: top of the prompt you just sent, again for the one above. Ctrl+Down: next one.
+// Ctrl+Shift+Up: top of the prompt you just sent, again for the one above. Ctrl+Shift+Down: next one.
+// Ctrl+Up and Ctrl+Down do the same.
 // Alt+Up: the list. All three are also buttons above the typing box.
 const PANE = 'prompt-list'
 const BONE = '#D9CFC1', ASH = '#8A7E88', INK = '#F2E8DA', CRIMSON = '#E0475E', BAR = '#4A1A28', GOLD = '#D9B26A', PANEL = '#151018'
@@ -207,7 +208,7 @@ export const register: Register = on => {
 
   on('ui.key', { component: 'Prompt', key: ['up', 'down'] }, async ($, e, next) => {
     if (e.meta && !e.ctrl && !e.shift && e.key === 'up') { void open($); return {} }
-    if (!e.ctrl || e.meta || e.shift) return next(e)
+    if (!e.ctrl || e.meta) return next(e) // with or without Shift
     void step($, e.key === 'up' ? 'up' : 'down')
     return {}
   })

@@ -61,7 +61,7 @@ claude_shortcut = "cc"      # type this to open Claude. "" = none
 status_line = true          # model, memory used and limits under the prompt box
 coloured_messages = true    # your own messages in the main colour
 chat_cards = true           # small card you can reply from when a chat finishes and you're elsewhere
-prompt_list = true          # jump back to anything you asked: Ctrl+Up, or Alt+Up for a list
+prompt_list = true          # jump back to anything you asked: Ctrl+Shift+Up, or Alt+Up for a list
 file_cards = true           # files and links in replies open with one click; sounds and pictures show right there
 desktop_app_look = false    # the theme in the Claude desktop app too, with a rose backdrop
 latest_command = true       # /latest attaches your newest screenshot or download
