@@ -96,6 +96,8 @@ def build(cfg, home=None):
     yes = {True: 'yes', False: 'no'}
     mods = []
 
+    p.files[home / '.local/bin/vivi-cli'] = ('link', str(ROOT / 'vivi'))
+
     # ── Terminal ──
     if kitty:
         conf = [(r'^font_family .*$', f'font_family      family="{term["font"]}" style=Medium'),

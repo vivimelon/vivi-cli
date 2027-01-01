@@ -12,6 +12,11 @@
 theme = "gothic"            # see them all with: vivi themes
 accent = ""                 # your own main colour, like "#FF8800". "" = the theme's own
 
+# ── What you see when you type: vivi-cli ─────────────────────────────────────
+[greeting]
+art = "capybara"            # the picture: "capybara", "watermelon", "none", or your own .txt file
+seconds = 8                 # how long it moves. 0 = a still picture
+
 # ── Which AI assistants to set up ────────────────────────────────────────────
 [agents]
 claude = true               # Claude Code

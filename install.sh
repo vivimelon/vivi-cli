@@ -9,4 +9,5 @@ here="$(cd "$(dirname "$0")" && pwd)"
 command -v python3 >/dev/null || { echo "Install Python 3.11 or newer first." >&2; exit 1; }
 mkdir -p "$HOME/.local/bin"
 ln -sf "$here/vivi" "$HOME/.local/bin/vivi"
+ln -sf "$here/vivi" "$HOME/.local/bin/vivi-cli"
 exec "$here/vivi" setup "$@"

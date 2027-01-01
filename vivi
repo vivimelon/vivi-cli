@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""vivi: the one command for this setup. Run "vivi help"."""
+"""vivi: the one command for this setup. Run "vivi help". Typed as "vivi-cli" it says hello first."""
 import sys
 from pathlib import Path
 

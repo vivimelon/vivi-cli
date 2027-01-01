@@ -135,7 +135,9 @@ class Applier:
                     section[key] = False
         cfg['shell']['claude_shortcut'] = ''
         cfg['claude']['ask_to_trust_folders'] = True
-        return planning.build(cfg, self.home)
+        p = planning.build(cfg, self.home)
+        p.files.clear()
+        return p
 
     def files(self, p):
         known = self.state['files']

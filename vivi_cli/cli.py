@@ -7,7 +7,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from . import config, theme, tools
+from . import config, greeting, theme, tools
 from .apply import Applier
 from .config import ConfigError
 
@@ -18,6 +18,7 @@ HELP = """
   {b}vivi set{r} look.theme nord   change one setting and apply it
   {b}vivi get{r} [look.theme]   show a setting, or all of them
 
+  {b}vivi-cli{r}                your setup at a glance, with a picture you can change (also: vivi hello)
   {b}vivi themes{r}             see the themes. Add your own: copy one from themes/ to ~/.config/vivi-cli/themes/
   {b}vivi undo{r}               take back the last change
   {b}vivi doctor{r}             check what's missing or out of step
@@ -213,7 +214,7 @@ def cmd_setup(args):
 
 def main():
     args = sys.argv[1:]
-    command, rest = (args[0], args[1:]) if args else ('help' if config.PATH.exists() else 'setup', [])
+    command, rest = (args[0], args[1:]) if args else ('hello', []) if Path(sys.argv[0]).name == 'vivi-cli' else ('help' if config.PATH.exists() else 'setup', [])
     try:
         if command == 'setup':
             cmd_setup(rest)
@@ -230,6 +231,8 @@ def main():
             cmd_set(rest)
         elif command == 'get':
             cmd_get(rest)
+        elif command == 'hello':
+            greeting.show(config.load())
         elif command == 'themes':
             cmd_themes()
         elif command == 'undo':

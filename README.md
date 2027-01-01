@@ -12,12 +12,24 @@ The guided setup opens. Pick things with the arrow keys or the mouse and watch t
 
 You need Linux and Python 3.11 or newer. The terminal part works on any desktop; the desktop part needs GNOME (the small add-ons are made for GNOME 50). Missing programs are listed, and installed only if you say yes. Tried on clean Fedora 44, Ubuntu 24.04 and Arch. Ubuntu 24.04 has no `fastfetch`, and its ImageMagick is too old for the picture tray.
 
+## Say hello
+Type `vivi-cli` to see your setup at a glance. It stops as soon as you start typing.
+
+![A capybara eating a watermelon next to a summary of the setup](docs/hello.gif)
+
+**Use your own picture:** pictures are plain text files. Copy [`art/capybara.txt`](art/capybara.txt) to `~/.config/vivi-cli/art/my-art.txt` (how it works is explained at the top), or use any drawing made of letters:
+```bash
+vivi set greeting.art my-art        # or: capybara, watermelon, none, ~/some-file.txt
+vivi set greeting.seconds 0         # a still picture
+```
+
 ## Change it later
 | You want to… | Type |
 |---|---|
 | Click through the setup again | `vivi setup` |
 | Edit the settings file | `vivi edit` |
 | Change one thing | `vivi set look.theme nord` |
+| See your setup at a glance | `vivi-cli` |
 | See the themes | `vivi themes` |
 | Take back the last change | `vivi undo` |
 | Check if something is missing | `vivi doctor` |
@@ -54,10 +66,11 @@ Copy any file from [`themes/`](themes/) to `~/.config/vivi-cli/themes/my-theme.t
 | Path | What it is |
 |---|---|
 | `config.default.toml` | Every setting, its default and its explanation |
-| `themes/`, `presets/` | Colours and ready-made setups |
+| `themes/`, `presets/`, `art/` | Colours, ready-made setups and pictures |
 | `vivi_cli/wizard.py` | The guided setup. A new question is one more `Row` or `Step` |
 | `vivi_cli/plan.py` | Turns settings into files and desktop settings. A new feature goes here |
 | `vivi_cli/apply.py` | Writes, undoes and uninstalls |
+| `vivi_cli/greeting.py` | What `vivi-cli` shows |
 | `vivi_cli/theme.py` | Swaps the Gothic colours in the files for another theme's |
 | [`claude/`](claude/), [`codex/`](codex/), [`grok/`](grok/) | The files themselves, one folder per assistant. Real files in Gothic colours, no placeholders |
 | `tests/run.sh` | All tests, in pretend home folders (about 20 seconds) |

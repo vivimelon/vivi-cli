@@ -10,6 +10,7 @@ import signal
 import subprocess
 import sys
 import termios
+import time
 import tty
 import unicodedata
 
@@ -117,6 +118,7 @@ class Wizard:
         self.size = shutil.get_terminal_size((100, 30))
         self.n, self.text, self.error, self.scroll = 0, None, '', 0
         self.start_choice = 'keep'
+        self.born, self.pause = time.monotonic(), None  # pause: seconds until the picture moves again
         self.steps = self.make_steps()
 
     # ── the questions ──
@@ -174,6 +176,19 @@ class Wizard:
             out = [(s, s.capitalize() if s != 'none' else 'No sound', sound_words.get(s, '')) for s in config.sound_packs()]
             return out if mine in config.sound_packs() else out[:-1] + [(mine, 'My own', mine), out[-1]]
 
+        def pictures():
+            from .greeting import load_art
+            mine, out = self.cfg['greeting']['art'], []
+            for name in config.arts():
+                try:
+                    art = load_art(name, theme.load('gothic'))
+                except config.ConfigError:
+                    continue  # one broken file shouldn't stop the setup
+                out.append((name, name.replace('-', ' ').capitalize() if art else 'No picture', art.about[:45] if art else 'Only the settings'))
+            if mine not in config.arts():
+                out.append((mine, 'My own', mine[-45:]))
+            return out + [('type', 'Use a file of mine…', 'Any drawing made of letters')]
+
         percent = lambda v: f'{round(v * 100)}%'  # noqa: E731
         R = Row
         steps = [
@@ -203,6 +218,9 @@ class Wizard:
                  typing=('type', 'Finish the sentence: "When you answer me, …"', lambda t: t)),
             Step('Sounds', 'When a chat finishes', 'One sound for "finished", another for "I need you". Press space to hear them.',
                  options=sounds, get=one('sounds', 'claude')[0], set=one('sounds', 'claude')[1], hear=True),
+            Step('Picture', 'Your picture', 'Type vivi-cli any time to see your setup next to it.', options=pictures,
+                 get=one('greeting', 'art')[0], set=one('greeting', 'art')[1],
+                 typing=('type', 'Your text file, like ~/my-art.txt', lambda t: config.check('greeting', 'art', t, '', 'setup'))),
             Step('Extras', 'Extras for Claude', 'Small things that save time. Switch off what you don\'t want.', rows=[
                 R('claude', 'status_line', 'Status line', 'Model, memory used and limits'),
                 R('claude', 'coloured_messages', 'Your messages in colour', 'Easy to spot when you scroll back'),
@@ -268,7 +286,9 @@ class Wizard:
         y += 1
         bottom = H - 4
         self.draw_list(s, c, 3, y, left, bottom - y, paint)
-        if beside:
+        if beside and self.step.name == 'Picture':
+            self.picture(s, c, th, left + 6, 3, W - left - 9, min(H - 7, 22))
+        elif beside:
             self.preview(s, c, left + 6, 3, W - left - 9, min(H - 7, 22))
         self.footer(s, c, H - 2)
         return s
@@ -344,21 +364,8 @@ class Wizard:
                 s.put(x + w - 8, below, f'{st.at + 1} of {len(items)}', c['muted'])
 
     def summary(self, s, c, x, y, w, h):
-        cfg, th = self.cfg, theme.load(self.cfg['look']['theme'])
-
-        def on(section, names):
-            return [label for key, label in names.items() if cfg[section][key]]
-        words = {'default': 'as they come', 'short': 'short and to the point', 'teach': 'teach me'}
-        lines = [('Theme', th.name + (f' with {cfg["look"]["accent"]}' if cfg['look']['accent'] else '')),
-                 ('Terminal', f'text size {cfg["terminal"]["font_size"]}, {round(cfg["terminal"]["opacity"] * 100)}% solid' if cfg['terminal']['enabled'] else 'left alone'),
-                 ('Assistants', ', '.join(on('agents', {'claude': 'Claude', 'codex': 'Codex', 'grok': 'Grok'})) or 'none'),
-                 ('Answers', words.get(cfg['agents']['answers'], cfg['agents']['answers'])),
-                 ('Sounds', cfg['sounds']['claude'] if cfg['sounds']['claude'] != 'none' else 'silent')]
-        if plan.has_gnome():
-            desk = on('desktop', {'colours': 'colours', 'folder_icons': 'folders', 'cursor': 'pointer', 'alert_sounds': 'alerts', 'tiling': 'layouts',
-                                  'blur': 'blur', 'firefox': 'Firefox', 'system_info': 'btop', 'screens': 'screen keys'})
-            lines.append(('Desktop', ', '.join(desk) or 'left alone'))
-        for name, value in lines[:max(0, h)]:
+        from .greeting import facts
+        for name, value in facts(self.cfg)[:max(0, h)]:
             s.put(x + 1, y, name, c['muted'])
             s.put(x + 13, y, value, c['bright'], limit=w - 13)
             y += 1
@@ -380,6 +387,26 @@ class Wizard:
             keys = '↑↓ move   space switch   enter next' if self.step.rows else '↑↓ move   enter next'
         if s.w - x - 6 >= len(keys):
             s.put(s.w - 3 - len(keys), y, keys, c['muted'])
+
+    def picture(self, s, c, th, x, y, w, h):
+        """The picture as "vivi-cli" shows it, moving."""
+        from .greeting import load_art
+        s.put(x, y, 'Preview', c['muted'])
+        s.box(x, y + 1, w, h - 1, c['accent'])
+        try:
+            art = load_art(self.cfg['greeting']['art'], th)
+        except config.ConfigError as e:
+            for i, line in enumerate(wrap(str(e), w - 6)):
+                s.put(x + 3, y + 3 + i, line, c['soft'])
+            return
+        if art:
+            seconds = time.monotonic() - self.born if self.cfg['greeting']['seconds'] else 0
+            left, top = x + 1 + max(0, (w - 2 - art.w) // 2), y + 2 + max(0, (h - 3 - art.h) // 2)
+            for i, row in enumerate(art.at(seconds)[:h - 3]):
+                for k, ch in enumerate(row[:w - 2]):
+                    if ch != ' ':
+                        s.put(left + k, top + i, ch, *art.paint(ch), bold=True)
+            self.pause = 1 / art.speed if len(art.ticks) > 1 else None
 
     def preview(self, s, c, x, y, w, h):
         """A small pretend terminal in the colours you chose."""
@@ -524,6 +551,7 @@ class Wizard:
 
     def key(self, k):
         """One key press. Returns 'done', 'quit' or None."""
+        st = self.step
         if self.text is not None:
             if k == 'esc':
                 self.text, self.error = None, ''
@@ -537,13 +565,12 @@ class Wizard:
                     else:
                         self.text = None
                 except config.ConfigError:
-                    self.error = 'That is not a colour. Write it like #FF8800'
+                    self.error = {'Colour': 'That is not a colour. Write it like #FF8800', 'Picture': 'There is no such file'}[st.name]
             elif k == 'space':
                 self.text += ' '
             elif len(k) == 1 and k.isprintable():
                 self.text, self.error = self.text + k, ''
             return None
-        st = self.step
         if k in ('up', 'k'):
             self.choose(st.at - 1)
         elif k in ('down', 'j', 'tab'):
@@ -611,10 +638,11 @@ class Wizard:
             self.go(0)
             while True:
                 self.size = tuple(shutil.get_terminal_size((100, 30)))
+                self.pause = None
                 self.screen = self.draw()
                 out.write(self.screen.ansi())
                 out.flush()
-                ready, _, _ = select.select([fd, wake], [], [])
+                ready, _, _ = select.select([fd, wake], [], [], self.pause)
                 if wake in ready:
                     os.read(wake, 1024)
                 if fd not in ready:

@@ -3,7 +3,7 @@
 cd "$(dirname "$0")/.." || exit 1
 {
   python3 -B -c "import tests.test_vivi as t, unittest
-for c in (t.Applying, t.Setup):
+for c in (t.Applying, t.Greeting, t.Setup):
     print(*(f'tests.test_vivi.{c.__name__}.{n}' for n in unittest.TestLoader().getTestCaseNames(c)), sep='\n')"
   echo "tests.test_vivi.Settings tests.test_vivi.Themes"
   echo "discover -s codex/tests"

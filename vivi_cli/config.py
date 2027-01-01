@@ -12,7 +12,7 @@ ROOT = theme.ROOT
 DEFAULT = ROOT / 'config.default.toml'
 PATH = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'vivi-cli' / 'config.toml'
 CHOICES = {('terminal', 'cursor'): ('beam', 'block', 'underline')}
-LIMITS = {('terminal', 'font_size'): (6, 40), ('terminal', 'opacity'): (0.3, 1.0), ('tabs', 'title_length'): (4, 60)}
+LIMITS = {('terminal', 'font_size'): (6, 40), ('terminal', 'opacity'): (0.3, 1.0), ('tabs', 'title_length'): (4, 60), ('greeting', 'seconds'): (0, 60)}
 SOUND_DIRS = (ROOT / 'claude/home/.local/share/sounds/claude', ROOT / 'claude/extras/sounds',
               ROOT / 'codex/home/.local/share/sounds/codex')
 
@@ -23,6 +23,21 @@ class ConfigError(Exception):
 
 def defaults():
     return tomllib.loads(DEFAULT.read_text())
+
+
+# Pictures that come with vivi-cli, then your own (any .txt file you put in the second folder)
+ART_DIRS = (ROOT / 'art', PATH.parent / 'art')
+
+
+def arts():
+    return sorted({p.stem for d in ART_DIRS for p in d.glob('*.txt')}) + ['none']
+
+
+def art_file(name):
+    """The file behind a picture's name, or a file of your own. None for "none"."""
+    if name == 'none':
+        return None
+    return next((d / f'{name}.txt' for d in reversed(ART_DIRS) if (d / f'{name}.txt').is_file()), Path(name).expanduser())
 
 
 def sound_packs():
@@ -99,6 +114,8 @@ def check(section, key, value, like, where='config.toml'):
         if missing:
             raise ConfigError(f'{name}: no sound called "{value}". Built in: {", ".join(sound_packs())}. '
                               'Or give a folder with done.wav and waiting.wav in it.')
+    if (section, key) == ('greeting', 'art') and value != 'none' and not art_file(value).is_file():
+        raise ConfigError(f'{name}: there is no picture "{value}".{_suggest(value, arts())}. Or give a text file of your own.'.replace('?.', '?'))
     if (section, key) == ('shell', 'claude_shortcut') and value and not re.fullmatch(r'[A-Za-z][\w-]*', value):
         raise ConfigError(f'{name} should be one short word, like "cc"')
     if section == 'shortcuts' and value:

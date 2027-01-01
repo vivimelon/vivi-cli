@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from vivi_cli import config, plan, theme, wizard  # noqa: E402
+from vivi_cli import config, greeting, plan, theme, wizard  # noqa: E402
 
 FAKE_DCONF = '''#!/usr/bin/env python3
 import json, os, re, sys
@@ -74,6 +74,36 @@ class Home(unittest.TestCase):
 
     def read(self, name):
         return (self.home / name).read_text()
+
+    def drive(self, *presses, size=(34, 116), command=('vivi', 'setup'), path=False):
+        if path:
+            self.env['PATH'] = f'{self.home}/.local/bin:' + self.env['PATH']
+        import fcntl
+        import struct
+        import termios
+        pid, fd = pty.fork()
+        if not pid:
+            os.chdir(self.home)
+            os.execvpe(command[0] if command[0] != 'vivi' else str(ROOT / 'vivi'), command, self.env)
+        fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', *size, 0, 0))
+        out = b''
+
+        def listen(quiet=0.25, most=2.5 if path else 20):
+            nonlocal out
+            end = time.time() + most
+            while time.time() < end and select.select([fd], [], [], quiet if out else 5)[0]:
+                try:
+                    out += os.read(fd, 65536)
+                except OSError:
+                    return
+        pause = 0.9 if path else 0.25  # the first picture stands still for half a second
+        listen(pause)
+        for p in presses:
+            os.write(fd, p.encode())
+            listen(pause)
+        listen(1.5)
+        os.close(fd)
+        return os.waitpid(pid, 0)[1], out.decode(errors='ignore')
 
     def dconf(self):
         return {k: v for k, v in json.loads(self.read('.dconf.json')).items()}
@@ -274,6 +304,51 @@ class Themes(unittest.TestCase):
         self.assertEqual(paint.text('cursor  #E0475E'), 'cursor  #7AA2F7')
 
 
+class Greeting(Home):
+    def test_pictures_are_well_made(self):
+        for name in config.arts():
+            if art := greeting.load_art(name, theme.load('nord')):
+                used = {ch for _, rows in art.frames for ch in ''.join(rows)} - {' '}
+                self.assertEqual(used - set(art.colours), set(), f'{name}: letters without a colour')
+                self.assertLessEqual(art.w, 40)
+                self.assertEqual({len(rows) for _, rows in art.frames}, {art.h})
+                self.assertTrue(art.about and len(art.about) <= 45)
+
+    def test_shows_your_settings_and_your_picture(self):
+        self.vivi('setup', '--preset', 'vivi', '--yes')
+        hello = [str(self.home / '.local/bin/vivi-cli')]
+        said = subprocess.run(hello, env=self.env, capture_output=True, text=True).stdout
+        self.assertIn('Gothic', said)
+        self.assertIn('####', said)
+        self.assertIn('Change it', said)
+        self.assertNotIn('\x1b', said)
+        (self.home / 'cat.txt').write_text('  /\\_/\\\n ( o.o )\n')
+        self.vivi('set', 'greeting.art', '~/cat.txt')
+        self.assertIn('( o.o )', subprocess.run(hello, env=self.env, capture_output=True, text=True).stdout)
+        self.vivi('set', 'greeting.art', 'none')
+        self.assertNotIn('( o.o )', self.vivi('hello'))
+        self.assertIn('no picture "capybarra"', self.vivi('set', 'greeting.art', 'capybarra', ok=False))
+        config_file = self.home / '.config/vivi-cli/config.toml'
+        config_file.write_text(config_file.read_text().replace('font_size = 15', 'font_size = 16'))
+        self.assertIn('not used yet', self.vivi('hello'))
+
+    def test_fits_any_width(self):
+        for columns in (30, 50, 84, 90, 200):
+            self.env['COLUMNS'] = str(columns)
+            for line in self.vivi('hello').split('\n'):
+                self.assertLessEqual(len(line), columns)
+
+    def test_typing_stops_it_and_is_not_lost(self):
+        del self.env['NO_COLOR']
+        self.vivi('setup', '--preset', 'minimal', '--yes')
+        began = time.time()
+        _, out = self.drive('vivi-cli\r', 'echo got-$((40+2))\r', 'exit\r', command=('bash', '--norc', '-i'), path=True)
+        self.assertLess(time.time() - began, 7)
+        self.assertIn('got-42', out)
+        self.assertGreater(out.count('\x1b[?2026h'), 1)
+        self.assertGreater(out.rfind('\x1b[?25h'), out.rfind('\x1b[?25l'))
+
+
 class Setup(Home):
     def test_every_screen_fits(self):
         os.environ['VIVI_DESKTOP'] = '1'
@@ -293,37 +368,10 @@ class Setup(Home):
                         self.assertIn(label[:20], shown, f'{size} {w.step.name}')
                         self.assertIn('Finish' if n == len(w.steps) - 1 else 'Next', shown)
 
-    def drive(self, *presses, size=(34, 116)):
-        import fcntl
-        import struct
-        import termios
-        pid, fd = pty.fork()
-        if not pid:
-            os.chdir(self.home)
-            os.execve(str(ROOT / 'vivi'), ['vivi', 'setup'], self.env)
-        fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', *size, 0, 0))
-        out = b''
-
-        def listen(quiet=0.25, most=20):
-            nonlocal out
-            end = time.time() + most
-            while time.time() < end and select.select([fd], [], [], quiet if out else 5)[0]:
-                try:
-                    out += os.read(fd, 65536)
-                except OSError:
-                    return
-        listen()
-        for p in presses:
-            os.write(fd, p.encode())
-            listen()
-        listen(1.5)
-        os.close(fd)
-        return os.waitpid(pid, 0)[1], out.decode(errors='ignore')
-
     def test_click_through_with_keys(self):
         down, enter, right = '\x1b[B', '\r', '\x1b[C'
         # Start, Theme (one down), Colour: type my own, Terminal (bigger text), then straight to the end and "Only save"
-        status, out = self.drive(enter, down, enter, '\x1b[A', enter, 'ff8800', enter, down, right, right, *[enter] * 6, down, enter)
+        status, out = self.drive(enter, down, enter, '\x1b[A', enter, 'ff8800', enter, down, right, right, *[enter] * 7, down, enter)
         self.assertEqual(status, 0, out[-500:])
         cfg = config.parse(self.read('.config/vivi-cli/config.toml'))
         self.assertEqual((cfg['look'], cfg['terminal']['font_size']), ({'theme': theme.available()[1], 'accent': '#FF8800'}, 15))
