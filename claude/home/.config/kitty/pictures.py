@@ -1,5 +1,5 @@
 # Picture tray: slides up over the bottom of the window with your latest pictures
-# (screenshots, downloads, copied images) and copied text. Click one or more, press Add,
+# (screenshots, downloads, copied images) and copied text, with All / Text / Pics at the top (or Tab). Click one or more, press Add,
 # and they are pasted into the window underneath. Hovering a picture shows a magnifier; that
 # opens it large. Nothing covers the chat unless the magnifier is clicked.
 # Opened by the picture icon in Claude's
@@ -40,10 +40,13 @@ def fg(h):
 
 BG = '\033[48;2;28;22;32m'
 CRIMSON, BONE, ASH, LINE = fg('E0475E'), fg('D9CFC1'), fg('8A7E88'), fg('4A3A46')
+CHIP = '\033[48;2;74;58;70m'  # the filter in use
 BUTTON = '\033[48;2;122;15;34m' + fg('F2E8DA') + '\033[1m'
 RESET = '\033[0m'
-EVENT = re.compile(rb'\x1b\[<(\d+);(\d+);(\d+)([Mm])|\x1b[\[O]([A-D])|(\x1b|[\r\n q])')
+EVENT = re.compile(rb'\x1b\[<(\d+);(\d+);(\d+)([Mm])|\x1b[\[O]([A-D])|(\x1b|[\r\n\t q])')
 
+
+FILTERS = ('All', lambda p: True), ('Text', lambda p: p.is_text), ('Pics', lambda p: not p.is_text)
 
 LENS_COLS, LENS_ROWS, LENS_ID = 2, 1, 900001
 NAV_ID = 900011  # the ‹ and › arrows
@@ -212,7 +215,9 @@ class Tray:
     def __init__(self, base, cell):
         self.base, self.cell = base, cell
         self.w, self.h = shutil.get_terminal_size()
-        self.pics, self.first, self.cur, self.picked = [], 0, 0, []
+        self.everything, self.filter = [], 0
+        self.pics, self.first, self.cur = [], 0, 0  # what the filter lets through
+        self.picked = []     # Pics, in the order they were picked; kept when the filter changes
         self.shown = 0       # rows of the tray above the bottom edge
         self.placed = set()
         self.next_id = 1
@@ -257,7 +262,9 @@ class Tray:
         if n == 0:
             return LINE + '▔' * w
         if n == 1:
-            left = '  Pictures and copied text'
+            left = '  ' + ' '.join(f' {name} ' for name, _ in FILTERS) + ' '
+            tabs = '  ' + ' '.join(f'{CHIP}{BONE}\033[1m {name} {RESET}{BG}' if k == self.filter else f'{ASH} {name} '
+                                   for k, (name, _) in enumerate(FILTERS)) + ' '
             last = min(len(self.pics), self.first + self.per)
             count = f'  {self.first + 1}–{last} of {len(self.pics)}'
             hint = f'{count}   click to pick' if self.pics else '  none yet'
@@ -265,12 +272,12 @@ class Tray:
             hint = hint if len(hint) <= room else count if self.pics and room >= len(count) else ''
             label = self.add_label()
             gap = ' ' * (w - len(left) - len(hint) - len(label) - 5)
-            return f'{BONE}\033[1m{left}\033[22m{ASH}{hint}{gap}{BUTTON}{label}{RESET}{BG}{ASH}  ✕  '
+            return f'{tabs}{ASH}{hint}{gap}{BUTTON}{label}{RESET}{BG}{ASH}  ✕  '
         if n == 3 + self.ih:
             s = ' '
             for slot, i, p, room in self.tiles():
-                on, peek = i in self.picked, slot == self.per
-                mark = f'{self.picked.index(i) + 1} ' if on else ''
+                on, peek = p in self.picked, slot == self.per
+                mark = f'{self.picked.index(p) + 1} ' if on else ''
                 color = CRIMSON + '\033[1m' if on else BONE if i == self.cur else ASH
                 text = f'{"● " if on else ""}{mark}{p.icon}  {ago(p.time)}'[:room if peek else self.tw - 2]
                 s += f' {color}{text}\033[22m' + ' ' * (0 if peek else self.tw - 1 - len(text))
@@ -278,7 +285,7 @@ class Tray:
         if 3 <= n < 3 + self.ih:
             s = ' '
             for i, p in self.visible():
-                s += (CRIMSON + '▌' if i in self.picked else LINE + '▏' if i == self.cur else ' ') + ' ' * (self.tw - 1)
+                s += (CRIMSON + '▌' if p in self.picked else LINE + '▏' if i == self.cur else ' ') + ' ' * (self.tw - 1)
             return s
         return ''
 
@@ -424,7 +431,7 @@ class Tray:
         self.draw_view()
 
     def pick_label(self):
-        return '  Unpick  ' if self.big['i'] in self.picked else '  Pick this one  '
+        return '  Unpick  ' if self.pics[self.big['i']] in self.picked else '  Pick this one  '
 
     def draw_view(self):
         b, (cw, ch), (iw, ih) = self.big, self.cell, self.big['size']
@@ -454,7 +461,7 @@ class Tray:
     def view_event(self, button, x, y, kind, key):
         b = self.big
         if key:
-            if key not in (b'\x1b', b'q') and b['i'] not in self.picked:
+            if key not in (b'\x1b', b'q') and self.pics[b['i']] not in self.picked:
                 self.toggle(b['i'])
             self.close_view()
         elif kind and int(button) & 32:
@@ -517,7 +524,24 @@ class Tray:
         self.load_thumbs()
 
     def toggle(self, i):
-        self.picked.remove(i) if i in self.picked else self.picked.append(i)
+        p = self.pics[i]
+        self.picked.remove(p) if p in self.picked else self.picked.append(p)
+
+    def show_only(self, k):
+        self.filter = k % len(FILTERS)
+        self.pics = [p for p in self.everything if FILTERS[self.filter][1](p)]
+        self.first = self.cur = 0
+        self.hover, self.on_lens = None, False
+        self.out.append(''.join(f'\033_Ga=d,d=i,q=2,i={LENS_ID + n}\033\\' for n in (0, 1)))
+        self.load_thumbs()
+
+    def filter_at(self, x):
+        start = 2
+        for k, (name, _) in enumerate(FILTERS):
+            if start <= x < start + len(name) + 2:
+                return k
+            start += len(name) + 3
+        return None
 
     def click(self, x, y, last):
         """x, y from 0. Returns 'close', 'add' or the picture clicked."""
@@ -527,6 +551,9 @@ class Tray:
         if n <= 1:
             if x >= self.w - 5:
                 return 'close'
+            if (k := self.filter_at(x)) is not None:
+                self.show_only(k)
+                return None
             return 'add' if self.picked and x >= self.w - 5 - len(self.add_label()) else None
         middle = abs(n - 3 - self.ih // 2) <= 1
         if x >= 1 + self.per * self.tw and self.first + self.per < len(self.pics):
@@ -543,7 +570,7 @@ class Tray:
             self.open_view(i, x, y)
             return None
         if last and last[0] == i and time.monotonic() - last[1] < 0.35:  # double click: just this one
-            if i not in self.picked:
+            if self.pics[i] not in self.picked:
                 self.toggle(i)
             return 'add'
         self.toggle(i)
@@ -555,8 +582,8 @@ class Tray:
         for y in range(self.h):
             self.row(y)
         self.flush()
-        self.pics = find_pictures()
-        self.load_thumbs()
+        self.everything = find_pictures()
+        self.show_only(0)
         self.slide(True)
         last = None
         while True:
@@ -584,9 +611,11 @@ class Tray:
                 changed = True
                 if key in (b'\x1b', b'q'):
                     done = 'close'
+                elif key == b'\t':
+                    self.show_only(self.filter + 1)
                 elif key == b' ' and self.pics:
                     self.toggle(self.cur)
-                elif key and self.pics:
+                elif key in (b'\r', b'\n') and (self.pics or self.picked):
                     if not self.picked:
                         self.toggle(self.cur)
                     done = 'add'
@@ -604,7 +633,7 @@ class Tray:
                     self.hover = None
                     self.out.append(''.join(f'\033_Ga=d,d=i,q=2,i={LENS_ID + n}\033\\' for n in (0, 1)))
                     self.slide(False)
-                    return [self.pics[i].path for i in self.picked] if done == 'add' else []
+                    return [p.path for p in self.picked] if done == 'add' else []
             if changed and not self.big:
                 self.draw()
             elif self.out:
