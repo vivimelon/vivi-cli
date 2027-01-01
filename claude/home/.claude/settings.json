@@ -35,6 +35,18 @@
           }
         ]
       }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.local/bin/learn-typos",
+            "async": true,
+            "timeout": 120
+          }
+        ]
+      }
     ]
   },
   "statusLine": {
