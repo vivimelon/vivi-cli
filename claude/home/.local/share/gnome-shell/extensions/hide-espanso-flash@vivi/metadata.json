@@ -1,0 +1,6 @@
+{
+  "uuid": "hide-espanso-flash@vivi",
+  "name": "Hide Espanso Flash",
+  "description": "Hides the small rainbow window Espanso (autocorrect) opens for a split second each time it starts.",
+  "shell-version": ["50"]
+}
