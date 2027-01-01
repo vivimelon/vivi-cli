@@ -22,7 +22,7 @@ Packages (starship, eza, bat, fzf, jq, fastfetch, btop, Papirus, User Themes, Bl
 | `home/.config/` | kitty (font 15, Chrome-like tabs, drop-down terminal), starship prompt, fastfetch, btop theme, GTK colours, kitty as default terminal |
 | `home/.local/share/` | Gothic GNOME shell theme, bell sound theme, Claude notification bells |
 | `firefox-chrome/` | Firefox userChrome/userContent |
-| `shell/bashrc-snippet.sh` | eza/bat/fzf/starship aliases, and `cc` to open Claude |
+| `shell/bashrc-snippet.sh` | eza/bat/fzf/starship aliases, `cc` to open Claude, and no "Trust this folder?" question (`~/.local/bin/trust-folders`) |
 | `home/.local/share/icons/` | Bibata cursor, Papirus-Dark-Carmine icons (links into Papirus, so install the package) |
 | `home/.local/share/fonts/` | Noto Symbols 2 (the installer downloads JetBrainsMono Nerd Font) |
 | `home/.local/share/gnome-shell/extensions/` | Tiling Shell, Quick Terminal (top-bar button), Ignore Tab Drags, Screen Edge Slide |
