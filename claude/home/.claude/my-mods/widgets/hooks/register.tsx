@@ -138,8 +138,9 @@ export const register: Register = on => {
     if (tool !== TOOL || e.surface !== 'terminal' || !theme || !home) return next(e)
     const { Box, Text, Button, Input, Image, Markdown } = $.ui.resolve(e)
     const c = theme
-    if (isRunning) return <Box marginTop={1}><Text color={c.muted}>● Drawing…</Text></Box>
-    if (isErrored || isInterrupted || problem(input)) return <Box marginTop={1}><Text color={c.muted}>● A widget that did not work out</Text></Box>
+    if (isErrored || isInterrupted) return <Box marginTop={1}><Text color={c.muted}>● A widget that did not work out</Text></Box>
+    // While Claude is still writing the widget, only part of it is here: that is not a mistake
+    if (isRunning || e.props.output === undefined || problem(input)) return <Box marginTop={1}><Text color={c.muted}>● Drawing…</Text></Box>
 
     const { title, blocks } = input as { title?: string; blocks: Block[] }
     const id = e.requestId

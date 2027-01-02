@@ -339,6 +339,10 @@ class Widgets(Home):
         self.assertEqual(moving['frames'], 10)
         self.assertTrue(Path(moving['file'] % 9).exists())
         self.assertEqual(self.draw(type='saved', name='test'), moving)
+        words = '<svg viewBox="0 0 640 300"><text x="%d" y="70" font-size="18">3. Short stroke in to the middle</text></svg>'
+        self.assertEqual(self.draw(type='drawing', svg=words % 20)['height'], round(1100 * 300 / 640))
+        self.assertLess(self.draw(type='drawing', svg=words % 480)['height'], round(1100 * 300 / 640))  # a wider page, so nothing is cut off
+        self.assertIn('far outside', self.draw(type='drawing', svg=words % 1400))
         self.assertIn('no saved drawing', self.draw(type='saved', name='other'))
         self.assertIn('small letters', self.draw(type='saved', name='../x'))
         self.assertIn('unknown colour', self.draw(type='drawing', svg=svg.replace('$accent', '$pink')))

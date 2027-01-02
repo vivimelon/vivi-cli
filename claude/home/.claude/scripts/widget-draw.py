@@ -21,7 +21,7 @@ HOME = os.path.expanduser('~')
 CACHE = os.path.join(os.environ.get('XDG_CACHE_HOME') or HOME + '/.cache', 'widgets')
 SAVED = os.path.join(os.environ.get('XDG_DATA_HOME') or HOME + '/.local/share', 'vivi-widgets')
 THEME = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'widget-theme.json')
-VERSION, KEEP_DAYS, WIDE, FPS = 1, 30, 1100, 20
+VERSION, KEEP_DAYS, WIDE, FPS = 2, 30, 1100, 20
 MOST_SECONDS, MOST_SVG = 8, 30_000
 SVG = '{http://www.w3.org/2000/svg}'
 ET.register_namespace('', SVG[1:-1])
@@ -467,6 +467,36 @@ def centres_of(text, todo):
     return out
 
 
+def fit_words(root, w, h):
+    """Claude guesses how wide words are. If some run over the edge, make the page bigger so all of them show."""
+    _, Rsvg = rsvg()
+    words = [el for el in root.iter(SVG + 'text') if ''.join(el.itertext()).strip()]
+    had = [el.get('id') for el in words]
+    for i, el in enumerate(words):
+        el.set('id', f'vivi-words-{i}')
+    handle = Rsvg.Handle.new_from_data(ET.tostring(root))
+    page = Rsvg.Rectangle()
+    page.x, page.y, page.width, page.height = 0, 0, w, h
+    left = top = 0
+    right, bottom, edge = w, h, 8
+    for i, el in enumerate(words):
+        _, ink, _ = handle.get_geometry_for_layer(f'#vivi-words-{i}', page)
+        if ink.width and ink.height:
+            left, top = min(left, ink.x - edge if ink.x < 0 else 0), min(top, ink.y - edge if ink.y < 0 else 0)
+            right = max(right, ink.x + ink.width + edge if ink.x + ink.width > w else w)
+            bottom = max(bottom, ink.y + ink.height + edge if ink.y + ink.height > h else h)
+        if had[i] is None:
+            del el.attrib['id']
+        else:
+            el.set('id', had[i])
+    wide, tall = right - left, bottom - top
+    if wide > w * 1.5 or tall > h * 1.5:
+        raise Mistake('some words are far outside the drawing; move them in or shorten them')
+    x, y = (float(v) for v in re.split(r'[\s,]+', root.get('viewBox').strip())[:2])
+    root.set('viewBox', f'{x + left:.1f} {y + top:.1f} {wide:.1f} {tall:.1f}')
+    return wide, tall
+
+
 def saved_path(name):
     if not isinstance(name, str) or not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,39}', name):
         raise Mistake('a saved name is small letters, digits and dashes, like solar-eclipse')
@@ -516,6 +546,7 @@ def main(d):
         elif d.get('type') == 'drawing':
             root, w, h = parse(d.get('svg'), c)
             todo = moves(d, root)
+            w, h = fit_words(root, w, h)
             text = ET.tostring(root, encoding='unicode')
         else:
             raise Mistake(f'cannot draw a {d.get("type")!r}')
