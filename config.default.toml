@@ -63,6 +63,7 @@ coloured_messages = true    # your own messages in the main colour
 chat_cards = true           # small card you can reply from when a chat finishes and you're elsewhere
 prompt_list = true          # jump back to anything you asked: Ctrl+Shift+Up, or Alt+Up for a list
 file_cards = true           # files and links in replies open with one click; sounds and pictures show right there
+widgets = true              # Claude shows cards, charts, quizzes and drawings by itself when they beat long text
 desktop_app_look = false    # the theme in the Claude desktop app too, with a rose backdrop
 latest_command = true       # /latest attaches your newest screenshot or download
 voice = false               # talk instead of typing (hold space)

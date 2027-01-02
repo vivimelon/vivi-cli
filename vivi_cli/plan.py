@@ -27,6 +27,12 @@ ANSWERS = {
 }
 
 
+WIDGETS = ('## Widgets\n\n'
+           'When the `mcp__widgets__show` tool is available, use it without being asked whenever seeing beats reading: comparing options (instead of a table), '
+           'a list to tick off (packing, to-dos, steps to follow), numbers worth a chart, a choice for me to make, a quiz, or how something works (a drawing or short animation). Load it with ToolSearch first. '
+           'It replaces the text, so don\'t repeat it. At most one per reply. Short answers, code, work reports and ordinary talk stay plain text.\n')
+
+
 @dataclass
 class Plan:
     files: dict = field(default_factory=dict)       # path -> (bytes, mode), or ('link', target)
@@ -164,6 +170,10 @@ def build(cfg, home=None):
         if cl['file_cards']:
             mods.append('file-cards')
             put('.claude/scripts/file-card.py')
+        if cl['widgets']:
+            mods.append('widgets')
+            put('.claude/scripts/widget-draw.py')
+            p.files[home / '.claude/scripts/widget-theme.json'] = (json.dumps(theme.for_widgets(th), indent=1).encode() + b'\n', 0o644)
         if cl['desktop_app_look']:
             if th.dark:
                 mods.append('gothic-look')
@@ -173,13 +183,14 @@ def build(cfg, home=None):
         if not cl['ask_to_trust_folders']:
             put('.local/bin/trust-folders')
             p.trust = True
-    order = ('red-prompts', 'gothic-look', 'picture-button', 'chat-cards', 'prompt-list', 'file-cards')
+    order = ('red-prompts', 'gothic-look', 'picture-button', 'chat-cards', 'prompt-list', 'file-cards', 'widgets')
     mods = sorted(mods, key=order.index)
     for mod in mods:
         put(f'.claude/my-mods/{mod}')
     p.edits[home / '.claude/settings.json'] = lambda text: claude_settings(text, cfg, th, mods, home)
     answers = ANSWERS.get(agents['answers'], f'## How to answer me\n\n{agents["answers"].strip()}\n')
-    p.edits[home / '.claude/CLAUDE.md'] = lambda text: block(text, 'vivi-cli:answers', answers if claude else '', ANSWERS.values())
+    p.edits[home / '.claude/CLAUDE.md'] = lambda text: block(
+        block(text, 'vivi-cli:answers', answers if claude else '', ANSWERS.values()), 'vivi-cli:widgets', WIDGETS if claude and cl['widgets'] else '')
 
     # ── Codex and Grok ──
     if codex:

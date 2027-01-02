@@ -107,7 +107,7 @@ def facts(cfg):
 
 def summary(cfg, th, room):
     """Lines made of (text, colour, bold) pieces, each at most `room` letters."""
-    extras = ('status_line', 'coloured_messages', 'chat_cards', 'prompt_list', 'file_cards', 'desktop_app_look', 'latest_command', 'voice')
+    extras = ('status_line', 'coloured_messages', 'chat_cards', 'prompt_list', 'file_cards', 'widgets', 'desktop_app_look', 'latest_command', 'voice')
     rows = facts(cfg)
     if cfg['agents']['claude']:
         rows.insert(5, ('Extras', f'{sum(cfg["claude"][k] for k in extras)} of {len(extras)} on'))

@@ -207,6 +207,24 @@ class Recolour:
         return gothic.upper() if self.same else to_hex(self.swap(rgb(gothic), alarm))
 
 
+def for_widgets(th):
+    """The theme for widgets, which sit on `surface`: quiet text and lines made clear enough there, and six chart colours."""
+    out, back, bright = dict(th.colours), rgb(th['surface']), to_lab(rgb(th['bright']))
+
+    def stronger(role, goal):
+        lab = to_lab(rgb(th[role]))
+        for step in range(21):
+            new = from_lab(tuple(a + (b - a) * step / 20 for a, b in zip(lab, bright)))
+            if contrast(new, back) >= goal:
+                break
+        return to_hex(new)
+    out['muted'], out['border'] = stronger('muted', 5), stronger('border', 1.45)
+    # This order keeps neighbours easy to tell apart, also for colour-blind eyes (checked on Gothic, Dracula and Catppuccin Latte)
+    cyan = th['red'] if th['cyan'] == th['blue'] else th['cyan']
+    out['chart'] = [th['accent'], cyan, *(th[k] for k in ('yellow', 'magenta', 'green', 'blue'))]
+    return out
+
+
 GNOME_ACCENTS = {'blue': '#3584E4', 'teal': '#2190A4', 'green': '#3A944A', 'yellow': '#C88800', 'orange': '#ED5B00',
                  'red': '#E62D42', 'pink': '#D56199', 'purple': '#9141AC', 'slate': '#6F8396'}
 

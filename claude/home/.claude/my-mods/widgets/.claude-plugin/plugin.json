@@ -1,0 +1,1 @@
+{ "name": "widgets", "version": "0.1.0", "description": "Claude shows comparisons, steps, charts, drawings and short animations in the chat when they beat long text", "types": "./types/index.d.ts" }

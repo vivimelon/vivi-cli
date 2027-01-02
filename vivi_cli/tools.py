@@ -51,6 +51,11 @@ def missing(cfg, home=None):
             capture_output=True).returncode:
         for package in {'dnf': ['python3-gobject', 'gtk3', 'gobject-introspection'], 'apt-get': ['python3-gi', 'gir1.2-gtk-3.0'], 'pacman': ['python-gobject', 'gtk3']}.get(manager, []):
             out.append((package, 'chat cards', package))
+    if cfg['claude']['widgets'] and cfg['agents']['claude'] and subprocess.run(
+            ['/usr/bin/python3', '-c', 'import cairo, gi; gi.require_version("Rsvg", "2.0"); from gi.repository import Rsvg; gi.require_foreign("cairo")'],
+            capture_output=True).returncode:
+        for package in {'dnf': ['python3-gobject', 'python3-cairo', 'librsvg2'], 'apt-get': ['python3-gi', 'python3-gi-cairo', 'gir1.2-rsvg-2.0'], 'pacman': ['python-gobject', 'python-cairo', 'librsvg']}.get(manager, []):
+            out.append((package, 'charts and drawings in widgets', package))
     if has_gnome() and manager == 'dnf':
         if cfg['desktop']['folder_icons'] and not Path('/usr/share/icons/Papirus').exists():
             out.append(('Papirus icons', 'folder icons', 'papirus-icon-theme'))

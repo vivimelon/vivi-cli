@@ -304,6 +304,47 @@ class Themes(unittest.TestCase):
         self.assertEqual(paint.text('cursor  #E0475E'), 'cursor  #7AA2F7')
 
 
+class Widgets(Home):
+    def draw(self, **what):
+        r = subprocess.run([self.home / '.claude/scripts/widget-draw.py', json.dumps(what)], capture_output=True, text=True,
+                           env={**os.environ, 'HOME': str(self.home), 'XDG_CACHE_HOME': str(self.home / 'c'), 'XDG_DATA_HOME': str(self.home / 'd')})
+        return json.loads(r.stdout) if r.returncode == 0 else r.stderr
+
+    def test_switch_and_theme(self):
+        self.vivi('apply')
+        self.assertIn('## Widgets', self.read('.claude/CLAUDE.md'))
+        self.assertIn('my-mods/widgets', self.read('.claude/settings.json'))
+        self.vivi('set', 'look.theme', 'dracula')
+        self.assertEqual(json.loads(self.read('.claude/scripts/widget-theme.json'))['accent'], '#BD93F9')
+        self.vivi('set', 'claude.widgets', 'false')
+        self.assertNotIn('my-mods/widgets', self.read('.claude/settings.json'))
+        self.assertFalse((self.home / '.claude/scripts/widget-draw.py').exists())
+        self.assertFalse((self.home / '.claude/CLAUDE.md').exists() and '## Widgets' in self.read('.claude/CLAUDE.md'))
+
+    def test_pictures(self):
+        try:
+            import cairo  # noqa: F401
+            import gi
+            gi.require_version('Rsvg', '2.0')
+        except (ImportError, ValueError):
+            self.skipTest('no librsvg for Python here')
+        self.vivi('apply')
+        for kind in ('bar', 'bars', 'line', 'area', 'pie', 'donut'):
+            self.assertIn('file', self.draw(type='chart', kind=kind, labels=['a', 'b'], values=[3, 5]), kind)
+            self.assertIn('file', self.draw(type='chart', kind=kind, labels=['a'], values=[7], unit='%'), kind)
+        self.assertIn('file', self.draw(type='chart', kind='scatter', values=[[1, 2], [3, 4]]))
+        self.assertIn('exactly that many', self.draw(type='chart', labels=['a'], values=[1, 2]))
+        svg = '<svg viewBox="0 0 640 300"><path id="p" d="M10 10C20 90 90 20 200 200a9 9 0 0 1 20 20z" stroke="$accent"/></svg>'
+        moving = self.draw(type='drawing', svg=svg, seconds=.5, move=[{'id': 'p', 'draw': [0, 1], 'turn': [0, 90]}], save='test')
+        self.assertEqual(moving['frames'], 10)
+        self.assertTrue(Path(moving['file'] % 9).exists())
+        self.assertEqual(self.draw(type='saved', name='test'), moving)
+        self.assertIn('no saved drawing', self.draw(type='saved', name='other'))
+        self.assertIn('small letters', self.draw(type='saved', name='../x'))
+        self.assertIn('unknown colour', self.draw(type='drawing', svg=svg.replace('$accent', '$pink')))
+        self.assertIn('typo', self.draw(type='drawing', svg='<svg viewBox="0 0 640 300"><g></svg>'))
+
+
 class Greeting(Home):
     def test_pictures_are_well_made(self):
         for name in config.arts():
